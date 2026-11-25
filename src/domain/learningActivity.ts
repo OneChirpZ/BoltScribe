@@ -14,7 +14,7 @@ export function activityReasonLabel(reason: string | null, language: string): st
 }
 
 const chinese = {
-  title: "自学习", current: "当前任务", history: "学习历史", enabled: "自动学习纠错词",
+  title: "自学习", current: "当前任务", history: "学习历史", enabled: "自动学习",
   help: "功能说明", helpTitle: "自学习如何工作", closeHelp: "关闭",
   helpObserve: "自动学习目前在 macOS 上提供 Beta 体验，默认关闭。开启并配置模型后，BoltScribe 会短暂观察语音上屏后的修改。同一输入框里的连续语音可以合并学习。周围的草稿只用于在本机核对插入范围。",
   helpSend: "修改符合学习条件时，BoltScribe 会将相关的原始转写、上屏文字和手动修改、本轮纠错情况及现有的用户词典和易错规则条目发送给你配置的学习模型。",
@@ -30,7 +30,7 @@ const chinese = {
 };
 
 const english: typeof chinese = {
-  title: "Self-learning", current: "Current tasks", history: "Learning history", enabled: "Automatically learn corrections",
+  title: "Self-learning", current: "Current tasks", history: "Learning history", enabled: "Automatic learning",
   help: "About self-learning", helpTitle: "How self-learning works", closeHelp: "Close",
   helpObserve: "Automatic learning is in beta on macOS and is off by default. Once enabled with a model configured, BoltScribe briefly watches for edits to inserted dictation. Consecutive dictations in the same field can be learned together. It uses surrounding draft text locally to verify the insertion boundaries.",
   helpSend: "When an edit qualifies for learning, BoltScribe sends the relevant raw and inserted transcripts, your edits, the correction status, and existing dictionary entries and misrecognition rules to your configured learning model.",
@@ -96,6 +96,7 @@ export function learningChangeText(language: string) {
 const chineseChanges = {
   title: "词库变更", source: "来源", manual: "手动条目", learned: "自学习条目",
   before: "变更前", after: "变更后", paused: "已停用", inactive: "已失效", inactiveReason: "原条目已变更。",
+  note: "说明",
   approve: "确认", dismiss: "忽略", undo: "撤销", more: "查看更多变更",
   kinds: { legacy: "旧版词条", dictionary: "用户词典", rule: "易错词纠正" },
   operations: { add: "新增", update: "修改", disable: "停用" },
@@ -106,6 +107,7 @@ const chineseChanges = {
 const englishChanges: typeof chineseChanges = {
   title: "Vocabulary changes", source: "Source", manual: "Manual entry", learned: "Learned entry",
   before: "Before", after: "After", paused: "Disabled", inactive: "Inactive", inactiveReason: "The original entry changed.",
+  note: "Note",
   approve: "Approve", dismiss: "Dismiss", undo: "Undo", more: "Show more changes",
   kinds: { legacy: "Legacy entry", dictionary: "User dictionary", rule: "Common misrecognitions" },
   operations: { add: "Add", update: "Update", disable: "Disable" },

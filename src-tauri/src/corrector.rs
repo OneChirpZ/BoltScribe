@@ -1,4 +1,5 @@
 use crate::config::{CorrectionConfig, LlmConfig, PromptVariable};
+use crate::model_names;
 use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -190,7 +191,11 @@ impl LlmProvider for OpenAiCompatibleCorrector {
         log.usage = extract_usage(&value);
         log.finish_reason = extract_finish_reason(&value);
         Ok(LlmCorrectionOutput {
-            text: corrected,
+            text: model_names::restore_versions(
+                raw_text,
+                corrected,
+                &correction_model_families(correction),
+            ),
             log,
         })
     }
@@ -205,7 +210,36 @@ pub fn build_correction_prompt(raw_text: &str, correction: &CorrectionConfig) ->
         .replace("{{correction_rules}}", &correction.correction_rules_text)
         .replace("{{raw_text}}", raw_text.trim());
 
-    apply_prompt_variables(prompt, &correction.variables)
+    let mut prompt = apply_prompt_variables(prompt, &correction.variables);
+    let model_families = correction_model_families(correction);
+    if model_names::families_in(raw_text).any(|family| {
+        model_families
+            .iter()
+            .any(|known| family.eq_ignore_ascii_case(known))
+    }) {
+        prompt.push_str("\n\n型号纠错要求：保留每个型号原有的完整版本号（含小数点）及已明确的后缀。只规范大小写、分隔符和有依据的错听写法。词典中的其他型号可作为格式示例。");
+    }
+    if !correction.learning_notes.is_empty() {
+        prompt.push_str("\n\n本轮相关词条的纠错说明（按条目范围用于识别和拼写）：\n");
+        let notes: Vec<_> = correction
+            .learning_notes
+            .iter()
+            .filter_map(|entry| Some(json!({"term": entry.term, "note": entry.note.as_ref()?})))
+            .collect();
+        prompt.push_str(&json!(notes).to_string());
+    }
+    prompt
+}
+
+fn correction_model_families(correction: &CorrectionConfig) -> Vec<&str> {
+    std::iter::once(model_names::GPT_FAMILY)
+        .chain(
+            correction
+                .learning_notes
+                .iter()
+                .filter_map(|entry| entry.note.as_ref()?.model_family.as_deref()),
+        )
+        .collect()
 }
 
 pub(crate) fn enabled_dictionary_text(correction: &CorrectionConfig) -> String {
@@ -563,6 +597,7 @@ mod tests {
             correction_rules_text: String::new(),
             correction_rules: Vec::new(),
             dictionary: Vec::new(),
+            learning_notes: Vec::new(),
         };
         let prompt = build_correction_prompt("这是 ldfc", &correction);
         assert!(prompt.contains("不要扩写"));
@@ -587,6 +622,7 @@ mod tests {
             correction_rules_text: "艾迪 -> ID".to_string(),
             correction_rules: Vec::new(),
             dictionary: Vec::new(),
+            learning_notes: Vec::new(),
         };
 
         let prompt = build_correction_prompt("这是 ldfc", &correction);
@@ -609,6 +645,7 @@ mod tests {
             correction_rules_text: String::new(),
             correction_rules: Vec::new(),
             dictionary: Vec::new(),
+            learning_notes: Vec::new(),
         };
 
         let prompt = build_correction_prompt("测试", &correction);
@@ -632,6 +669,7 @@ mod tests {
             correction_rules_text: "艾迪 => ID # 英文缩写".to_string(),
             correction_rules: Vec::new(),
             dictionary: Vec::new(),
+            learning_notes: Vec::new(),
         };
 
         let prompt = build_correction_prompt("这是艾迪", &correction);
@@ -815,6 +853,36 @@ mod tests {
                 assert_eq!(output.text, "已纠错");
             }
         }
+    }
+
+    #[test]
+    fn correction_request_protects_model_versions_and_restores_changed_mentions() {
+        let (endpoint, request) = mock_api_response(
+            "200 OK",
+            json!({
+                "output_text": "gpt-6.2-sol 和 gpt-6.2-astra。",
+                "status": "completed"
+            }),
+        );
+        let mut config = crate::config::AppConfig::default();
+        config.llm.endpoint = endpoint;
+        config.llm.api_key = "test-key".into();
+        config.llm.api_format = "responses".into();
+
+        let output = OpenAiCompatibleCorrector
+            .correct(
+                "GPT 6 extra 和 GPT 6.2 extra",
+                &config.llm,
+                &config.correction,
+            )
+            .unwrap();
+
+        assert!(request
+            .join()
+            .unwrap()
+            .to_string()
+            .contains("保留每个型号原有的完整版本号"));
+        assert_eq!(output.text, "GPT 6 extra 和 gpt-6.2-astra。");
     }
 
     #[test]

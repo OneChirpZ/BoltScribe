@@ -106,7 +106,7 @@ describe("LearningActivityPage", () => {
     const draft = { ...props.config, learning: { ...props.config.learning, enabled: false } };
     render(<LearningActivityPage {...props} config={draft} savedConfig={props.config} />);
     await screen.findByText("自学习运行中");
-    expect((screen.getByRole("checkbox", { name: "自动学习纠错词" }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole("checkbox", { name: "自动学习" }) as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByText("自学习已关闭")).toBeNull();
   });
 

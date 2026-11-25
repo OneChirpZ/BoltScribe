@@ -2,7 +2,7 @@ mod actions;
 mod manual;
 
 use super::validation::{key, valid_term};
-use super::{EntryKind, LearnedEntry};
+use super::{notes, EntryKind, LearnedEntry};
 use crate::config::CorrectionConfig;
 use anyhow::{bail, Context, Result};
 #[cfg(test)]
@@ -171,6 +171,7 @@ impl Database {
                     kind: EntryKind::Legacy,
                     term: candidate.term.clone(),
                     from: candidate.from.clone(),
+                    note: None,
                     created_at: Utc::now().to_rfc3339(),
                     record_id: record_id.to_owned(),
                     enabled: true,
@@ -293,13 +294,8 @@ pub fn augment_correction_for_text(
     let mut selected = Vec::new();
     let mut used_units = 0;
     let mut rule_count = 0;
-    let relevant = |entry: &LearnedEntry| {
-        entry
-            .from
-            .as_ref()
-            .is_some_and(|from| input.contains(&key(from)))
-            || (entry.kind != EntryKind::Rule && input.contains(&key(&entry.term)))
-    };
+    let relevant =
+        |entry: &LearnedEntry| input.contains(&key(entry.from.as_deref().unwrap_or(&entry.term)));
     let matching_rules = entries
         .iter()
         .filter(|entry| entry.from.is_some() && relevant(entry));
@@ -308,7 +304,7 @@ pub fn augment_correction_for_text(
         .filter(|entry| entry.from.is_none() && relevant(entry));
     let other_dictionary_terms = entries
         .iter()
-        .filter(|entry| entry.kind == EntryKind::Dictionary && !relevant(entry));
+        .filter(|entry| entry.from.is_none() && !relevant(entry));
     for entry in matching_rules
         .chain(matching_terms)
         .chain(other_dictionary_terms)
@@ -319,15 +315,10 @@ pub fn augment_correction_for_text(
         {
             continue;
         }
-        let rule_units = entry.from.as_ref().map_or(0, |from| {
-            render_rule(from, &entry.term).encode_utf16().count() + 1
-        });
-        let dictionary_units = if entry.kind == EntryKind::Rule {
-            0
-        } else {
-            entry.term.encode_utf16().count() + 1
+        let units = match &entry.from {
+            Some(from) => render_rule(from, &entry.term).encode_utf16().count() + 1,
+            None => entry.term.encode_utf16().count() + 1,
         };
-        let units = rule_units + dictionary_units;
         if used_units + units > MAX_PROMPT_UNITS {
             continue;
         }
@@ -335,7 +326,20 @@ pub fn augment_correction_for_text(
         used_units += units;
         rule_count += usize::from(entry.from.is_some());
     }
-    append_entries(manual, selected)
+    let mut combined = append_entries(manual, selected);
+    let mut note_candidates = std::mem::take(&mut combined.learning_notes);
+    note_candidates.extend(
+        entries
+            .iter()
+            .filter(|entry| {
+                entry.enabled && entry.note.is_some() && !entry_conflicts_with_manual(manual, entry)
+            })
+            .map(LearnedEntry::value),
+    );
+    if !note_candidates.is_empty() {
+        combined.learning_notes = notes::select(note_candidates, raw_text);
+    }
+    combined
 }
 
 #[cfg(test)]
@@ -366,8 +370,7 @@ fn append_entries<'a>(
                 &mut combined.correction_rules_text,
                 &render_rule(from, &entry.term),
             );
-        }
-        if entry.kind != EntryKind::Rule && terms.insert(key(&entry.term)) {
+        } else if terms.insert(key(&entry.term)) {
             append_line(&mut combined.dictionary_text, &entry.term);
         }
     }
@@ -613,14 +616,14 @@ mod tests {
     }
 
     #[test]
-    fn learned_terms_are_separate_and_manual_overrides_win() {
+    fn legacy_rules_only_extend_rules_and_manual_overrides_win() {
         let mut database = Database::default();
         let mut manual = manual();
         assert_eq!(database.add(&[candidate()], &manual, "test"), 1);
         let original = manual.clone();
         let combined = augment_correction(&manual, &database.visible());
         assert_eq!(manual, original);
-        assert!(combined.dictionary_text.contains("BoltScribe"));
+        assert!(combined.dictionary_text.is_empty());
         assert!(combined.correction_rules_text.contains("波特思考"));
         manual.correction_rules_text = "\"波特思考\" -> \"OtherTerm\" # manual".into();
         assert_eq!(augment_correction(&manual, &database.visible()), manual);
@@ -748,10 +751,10 @@ mod tests {
         );
         let matched =
             augment_correction_for_text(&manual, &database.visible(), "使用波特思考写文档");
-        assert!(matched.dictionary_text.starts_with("ManualTerm"));
-        assert!(matched.dictionary_text.contains("BoltScribe"));
+        assert_eq!(matched.dictionary_text, "ManualTerm");
+        assert!(matched.correction_rules_text.contains("波特思考"));
         let casing = augment_correction_for_text(&manual, &database.visible(), "use boltscribe");
-        assert!(casing.dictionary_text.contains("BoltScribe"));
+        assert_eq!(casing, manual);
     }
 
     #[test]
@@ -799,17 +802,23 @@ mod tests {
     }
 
     #[test]
-    fn old_store_entries_load_with_legacy_projection() {
-        let id = Uuid::new_v4();
+    fn old_store_entries_each_contribute_to_one_prompt_section() {
         let input = serde_json::json!({"version":1,"entries":[{
-            "id":id,"term":"BoltScribe","from":"波特思考","enabled":true,
+            "id":Uuid::new_v4(),"term":"BoltScribe","from":"波特思考","enabled":true,
+            "created_at":"2026-11-19T12:00:00Z","record_id":"old"
+        },{
+            "id":Uuid::new_v4(),"term":"DevTools","from":null,"enabled":true,
             "created_at":"2026-11-19T12:00:00Z","record_id":"old"
         }]});
         let old: Database = serde_json::from_value(input).unwrap();
         assert_eq!(old.entries[0].entry.kind, EntryKind::Legacy);
+        assert_eq!(old.entries[1].entry.kind, EntryKind::Legacy);
         assert!(old.changes.is_empty() && old.evidence.is_empty());
         let prompt = augment_correction_for_text(&manual(), &old.visible(), "波特思考");
-        assert!(prompt.dictionary_text.contains("BoltScribe"));
-        assert!(prompt.correction_rules_text.contains("波特思考"));
+        assert_eq!(prompt.dictionary_text, "DevTools");
+        assert_eq!(
+            prompt.correction_rules_text,
+            "\"波特思考\" -> \"BoltScribe\""
+        );
     }
 }

@@ -8,6 +8,7 @@ export function LearningChangeValues({ change, language }: { change: LearningCha
       {value.from ? <>{value.from} <span aria-hidden="true">→</span> </> : null}
       <strong>{value.term}</strong>
       {value.enabled ? null : <span className="learning-change-paused">{text.paused}</span>}
+      {value.note ? <span className="learning-entry-note"><strong>{text.note}</strong> {value.note.text}</span> : null}
     </>;
   }
   return (

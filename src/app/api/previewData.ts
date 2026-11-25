@@ -93,8 +93,13 @@ export function createBrowserPreviewState(locationHref = browserLocationHref()):
     stats: previewStats(),
     recordingBytes: 256 * 1024,
     learnedEntries: [
-      { id: "preview-learning-1", term: "Kubernetes", from: "库伯内特斯", created_at: "2026-11-05T08:30:00Z", record_id: "1", enabled: true },
-      { id: "preview-learning-2", term: "DemoTerm", from: "Demo Term", created_at: "2026-11-05T07:10:00Z", record_id: "2", enabled: false },
+      {
+        id: "preview-learning-1", kind: "dictionary", term: "Kubernetes", from: null,
+        note: { text: language === "en-US" ? "Container orchestration platform" : "用于编排容器化应用的平台" },
+        created_at: "2026-11-05T08:30:00Z", record_id: "1", enabled: true,
+      },
+      { id: "preview-learning-2", term: "DemoTerm", from: null, created_at: "2026-11-05T07:10:00Z", record_id: "2", enabled: false },
+      { id: "preview-learning-3", kind: "legacy", term: "Kubernetes", from: "库伯内特斯", created_at: "2026-11-05T08:30:00Z", record_id: "1", enabled: true },
     ],
     learningActivity: previewLearningActivity(activeLearning),
     learningChanges: [],
@@ -105,7 +110,7 @@ function previewLearningActivity(active: boolean): LearningActivity[] {
   const base: LearningActivity = {
     id: "preview-activity-1", record_id: "1", started_at: "2026-11-05T08:29:30Z", updated_at: "2026-11-05T08:30:00Z",
     finished_at: "2026-11-05T08:30:00Z", state: "learned", reason: null, model: "learning-model", service_id: "openai", error: null,
-    entries: [{ id: "preview-learning-1", term: "Kubernetes", from: "库伯内特斯", created_at: "2026-11-05T08:30:00Z", record_id: "1", enabled: true }],
+    entries: [{ id: "preview-learning-3", kind: "legacy", term: "Kubernetes", from: "库伯内特斯", created_at: "2026-11-05T08:30:00Z", record_id: "1", enabled: true }],
   };
   const history: LearningActivity[] = [
     { ...base, edited_text: "用 Kubernetes 管理服务。", model_output: '{"terms":[{"term":"Kubernetes","term_common":false,"from":"库伯内特斯","from_common":false}]}' },

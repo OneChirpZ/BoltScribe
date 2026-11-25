@@ -363,6 +363,7 @@ dependencies = [
  "objc2-app-kit",
  "objc2-core-graphics",
  "objc2-foundation",
+ "regex",
  "reqwest 0.11.27",
  "serde",
  "serde_json",

@@ -271,6 +271,8 @@ pub struct CorrectionConfig {
     pub correction_rules: Vec<CorrectionRule>,
     #[serde(default)]
     pub dictionary: Vec<DictionaryEntry>,
+    #[serde(skip)]
+    pub(crate) learning_notes: Vec<crate::learning::EntryValue>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -346,6 +348,7 @@ impl Default for AppConfig {
                 correction_rules_text: String::new(),
                 correction_rules: Vec::new(),
                 dictionary: Vec::new(),
+                learning_notes: Vec::new(),
             },
             learning: crate::learning::LearningConfig::default(),
             ui: UiConfig::default(),

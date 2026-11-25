@@ -132,6 +132,7 @@ fn manual_item(
                 term,
                 from,
                 enabled,
+                note: None,
             },
             editable,
         },
@@ -157,6 +158,9 @@ pub(super) fn effective_config(
     let mut touched_rules = HashSet::new();
     for entry in items.iter().filter(|entry| entry.applied_change.is_some()) {
         let value = &entry.item.value;
+        if value.enabled && value.note.is_some() {
+            effective.learning_notes.push(value.clone());
+        }
         if entry.item.kind == EntryKind::Dictionary {
             // Keep disabled spellings in the configuration for conflict checks
             // and let the existing prompt builder omit them.

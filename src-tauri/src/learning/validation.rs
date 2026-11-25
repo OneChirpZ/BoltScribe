@@ -1,6 +1,7 @@
 use super::{
-    CorrectionEvidence, CorrectionState, EntryKind, EntryValue, InventoryEntry, LearningOperation,
-    LearningSample, ValidatedAction, MAX_RESPONSE_BYTES, MAX_TERMS, MAX_TEXT_UNITS,
+    CorrectionEvidence, CorrectionNote, CorrectionState, EntryKind, EntryValue, InventoryEntry,
+    LearningOperation, LearningSample, ValidatedAction, MAX_RESPONSE_BYTES, MAX_TERMS,
+    MAX_TEXT_UNITS,
 };
 use anyhow::{bail, Result};
 use serde::Deserialize;
@@ -19,6 +20,8 @@ struct ProposedAction {
     term_common: bool,
     from_common: bool,
     reason: String,
+    #[serde(default)]
+    note: Option<CorrectionNote>,
 }
 
 #[derive(Deserialize)]
@@ -261,10 +264,12 @@ fn validate_action(
             }
             _ => return None,
         }
+        let note = proposal.note.and_then(|note| note.validated(&term));
         Some(EntryValue {
             term,
             from: proposal.from,
             enabled: true,
+            note,
         })
     };
 
@@ -483,6 +488,34 @@ mod tests {
     }
 
     #[test]
+    fn accepts_a_scoped_note_and_discards_one_for_the_wrong_family() {
+        let sample = LearningSample {
+            original: "使用 GPT 6 extra 写文档".into(),
+            current: "使用 gpt-6-astra 写文档".into(),
+            ..sample()
+        };
+        let mut proposal = add("dictionary", None);
+        proposal["term"] = json!("gpt-6-astra");
+        proposal["observed_from"] = json!("GPT 6 extra");
+        proposal["observed_to"] = json!("gpt-6-astra");
+        proposal["note"] = json!({"text":"保留型号的完整版本号", "model_family":"GPT"});
+        let parse = |proposal| {
+            parse_analysis(&response(&[proposal]), &sample, &[])
+                .unwrap()
+                .actions
+                .pop()
+                .unwrap()
+                .value
+                .unwrap()
+        };
+        let note = parse(proposal.clone()).note.unwrap();
+        assert_eq!(note.model_family.as_deref(), Some("gpt"));
+        assert_eq!(note.text, "保留型号的完整版本号");
+        proposal["note"]["model_family"] = json!("unrelated");
+        assert!(parse(proposal).note.is_none());
+    }
+
+    #[test]
     fn allows_short_transliterated_terms_but_filters_unrelated_short_prompts() {
         assert!(related_edit("波特思考", "BoltScribe"));
         assert!(related_edit("西加加", "C++"));
@@ -551,6 +584,15 @@ mod tests {
     }
 
     #[test]
+    fn rejects_actions_with_a_source_that_does_not_match_the_kind() {
+        let sample = with_correction(sample(), &[]);
+        let raw = response(&[add("dictionary", Some("波特思考")), add("rule", None)]);
+        let result = parse_analysis(&raw, &sample, &[]).unwrap();
+        assert!(result.actions.is_empty());
+        assert_eq!(result.rejected, 2);
+    }
+
+    #[test]
     fn does_not_learn_an_appended_word_or_accept_deletion_operation() {
         let mut sample = sample();
         sample.current = "用波特思考写文档，打开BoltScribe".into();
@@ -594,6 +636,7 @@ mod tests {
                 from: Some("波特".into()),
                 term: "波特思考".into(),
                 enabled: true,
+                note: None,
             },
             editable: true,
         };

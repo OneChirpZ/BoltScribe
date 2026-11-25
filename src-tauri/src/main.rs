@@ -16,6 +16,7 @@ mod injector;
 mod keyboard_shortcut;
 mod learning;
 mod model_catalog;
+mod model_names;
 mod mouse_shortcuts;
 mod output_volume;
 mod paths;

@@ -2,6 +2,7 @@
 pub mod activity;
 mod context;
 mod model;
+mod notes;
 pub mod observation;
 mod store;
 mod validation;
@@ -12,6 +13,7 @@ use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 
 pub use context::capture_correction;
+pub use notes::CorrectionNote;
 pub use store::{
     correction_for_text, delete_entry, list_changes, list_entries, resolve_change,
     set_entry_enabled, with_store_lock,
@@ -181,6 +183,14 @@ pub struct EntryValue {
     pub term: String,
     pub from: Option<String>,
     pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<CorrectionNote>,
+}
+
+impl EntryValue {
+    fn same_spelling(&self, other: &Self) -> bool {
+        self.term == other.term && self.from == other.from && self.enabled == other.enabled
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -225,9 +235,22 @@ pub struct LearnedEntry {
     pub kind: EntryKind,
     pub term: String,
     pub from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<CorrectionNote>,
     pub created_at: String,
     pub record_id: String,
     pub enabled: bool,
+}
+
+impl LearnedEntry {
+    fn value(&self) -> EntryValue {
+        EntryValue {
+            term: self.term.clone(),
+            from: self.from.clone(),
+            enabled: self.enabled,
+            note: self.note.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize)]

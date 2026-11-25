@@ -119,6 +119,7 @@ export interface LearnedEntry {
   kind?: LearningEntryKind;
   term: string;
   from: string | null;
+  note?: CorrectionNote | null;
   created_at: string;
   record_id: string;
   enabled: boolean;
@@ -127,10 +128,16 @@ export interface LearnedEntry {
 export type LearningEntryKind = "legacy" | "dictionary" | "rule";
 export type LearningChangeAction = "approve" | "dismiss" | "undo";
 
+export interface CorrectionNote {
+  text: string;
+  model_family?: string | null;
+}
+
 export interface LearningEntryValue {
   term: string;
   from: string | null;
   enabled: boolean;
+  note?: CorrectionNote | null;
 }
 
 export interface LearningChange {

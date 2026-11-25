@@ -136,7 +136,7 @@ impl Database {
                 id: item.entry.id.clone(),
                 kind: item.entry.kind,
                 origin: EntryOrigin::Learned,
-                value: entry_value(&item.entry),
+                value: item.entry.value(),
                 editable: !item.deleted,
             })
         }));
@@ -235,7 +235,9 @@ impl Database {
                     && Some(change.target_id.as_str()) == record.target_id.as_deref()
                     && change.public.operation == record.operation
                     && change.public.before == record.before
-                    && change.public.after.as_ref() == Some(&record.after))
+                    && change.public.after.as_ref().is_some_and(|after| {
+                        after.same_spelling(&record.after)
+                    }))
         }) {
             return Collected::Skipped;
         }
@@ -287,6 +289,7 @@ impl Database {
                 kind: action.kind,
                 term: record.after.term.clone(),
                 from: record.after.from.clone(),
+                note: record.after.note.clone(),
                 enabled: true,
                 record_id: record_id.to_owned(),
                 created_at: now.clone(),
@@ -431,13 +434,13 @@ impl Database {
                         .iter()
                         .find(|item| item.entry.id == change.target_id && !item.deleted)
                         .context("Learned entry no longer exists")?;
-                    if change.public.after.as_ref() != Some(&entry_value(&item.entry))
+                    if change.public.after.as_ref() != Some(&item.entry.value())
                         || item.user_generation != change.user_generation
                     {
                         bail!("The learned entry changed after this change was applied");
                     }
                     let restored = change.public.before.clone().unwrap_or_else(|| {
-                        let mut value = entry_value(&item.entry);
+                        let mut value = item.entry.value();
                         value.enabled = false;
                         value
                     });
@@ -473,7 +476,7 @@ impl Evidence {
             && self.kind == other.kind
             && self.target_id == other.target_id
             && self.before == other.before
-            && self.after == other.after
+            && self.after.same_spelling(&other.after)
     }
 }
 
@@ -493,27 +496,25 @@ fn valid_value(kind: EntryKind, value: &EntryValue) -> bool {
         }
 }
 
-fn entry_value(entry: &LearnedEntry) -> EntryValue {
-    EntryValue {
-        term: entry.term.clone(),
-        from: entry.from.clone(),
-        enabled: entry.enabled,
-    }
-}
-
 fn assign_value(entry: &mut LearnedEntry, value: &EntryValue) {
     entry.term = value.term.clone();
     entry.from = value.from.clone();
     entry.enabled = value.enabled;
+    entry.note = value.note.clone();
 }
 
 fn conflicts(kind: EntryKind, value: &EntryValue, available: &[InventoryEntry]) -> bool {
     let target = key(&value.term);
     let source = value.from.as_deref().map(key);
+    let dictionary = kind != EntryKind::Rule && source.is_none();
     available.iter().any(|existing| {
         let other_target = key(&existing.value.term);
         let other_source = existing.value.from.as_deref().map(key);
-        if kind != EntryKind::Rule && existing.kind != EntryKind::Rule && target == other_target {
+        if dictionary
+            && existing.kind != EntryKind::Rule
+            && other_source.is_none()
+            && target == other_target
+        {
             return true;
         }
         if let Some(source) = &source {
@@ -528,7 +529,7 @@ fn conflicts(kind: EntryKind, value: &EntryValue, available: &[InventoryEntry]) 
                 return true;
             }
         }
-        kind != EntryKind::Rule && other_source.as_ref() == Some(&target)
+        dictionary && other_source.as_ref() == Some(&target)
     })
 }
 
@@ -546,6 +547,7 @@ mod tests {
             term: term.into(),
             from: from.map(str::to_owned),
             enabled: true,
+            note: None,
         }
     }
 
@@ -575,14 +577,73 @@ mod tests {
     }
 
     #[test]
+    fn matched_notes_reach_the_live_prompt_and_do_not_fragment_rule_evidence() {
+        use super::super::super::CorrectionNote;
+        use crate::corrector::build_correction_prompt;
+
+        let mut db = Database::default();
+        let config = manual();
+        let note = CorrectionNote {
+            text: "GPT 型号要保留完整版本号".into(),
+            model_family: Some("gpt".into()),
+        };
+        let mut rule = action(
+            EntryKind::Rule,
+            LearningOperation::Add,
+            None,
+            Some(EntryValue {
+                note: Some(note.clone()),
+                ..value("gpt-6-astra", Some("GPT 6 extra"))
+            }),
+        );
+        assert!(matches!(
+            suggest(&mut db, &config, "r1", &rule),
+            Collected::AwaitingEvidence
+        ));
+        let note = CorrectionNote {
+            text: "GPT 型号按原始版本号规范拼写".into(),
+            ..note
+        };
+        rule.value.as_mut().unwrap().note = Some(note.clone());
+        assert!(matches!(
+            suggest(&mut db, &config, "r1", &rule),
+            Collected::AwaitingEvidence
+        ));
+        assert!(matches!(
+            suggest(&mut db, &config, "r2", &rule),
+            Collected::Changed(Some(_))
+        ));
+        let mut db: Database = serde_json::from_str(&serde_json::to_string(&db).unwrap()).unwrap();
+        assert_eq!(db.visible()[0].note.as_ref(), Some(&note));
+        let prompt_for = |db: &Database, input| {
+            let effective = super::super::augment_correction_for_text(&config, &db.visible(), input);
+            build_correction_prompt(input, &effective)
+        };
+        let prompt = prompt_for(&db, "GPT 6.2 extra");
+        assert!(prompt.contains(&note.text));
+        assert!(!prompt.contains("GPT 6 extra"));
+        assert!(!prompt_for(&db, "普通的 extra 文本").contains(&note.text));
+        let change = db.changes[0].public.id.clone();
+        db.resolve(&config, &change, ChangeResolution::Undo).unwrap();
+        assert!(!prompt_for(&db, "GPT 6.2 extra").contains(&note.text));
+    }
+
+    #[test]
     fn dictionary_and_multiple_confirmed_rules_are_independent() {
         let mut db = Database::default();
         let config = manual();
+        let note = crate::learning::CorrectionNote {
+            text: "语音输入应用，名称连写并保留大小写".into(),
+            model_family: None,
+        };
         let add_word = action(
             EntryKind::Dictionary,
             LearningOperation::Add,
             None,
-            Some(value("BoltScribe", None)),
+            Some(EntryValue {
+                note: Some(note.clone()),
+                ..value("BoltScribe", None)
+            }),
         );
         assert!(matches!(
             suggest(&mut db, &config, "r1", &add_word),
@@ -616,6 +677,11 @@ mod tests {
             super::super::augment_correction_for_text(&config, &db.visible(), "一段不同的转写");
         assert_eq!(unfamiliar.dictionary_text, "BoltScribe");
         assert!(unfamiliar.correction_rules_text.is_empty());
+        let term_only =
+            super::super::augment_correction_for_text(&config, &db.visible(), "我打开 BoltScribe");
+        assert!(term_only.correction_rules_text.is_empty());
+        assert_eq!(term_only.learning_notes.len(), 1);
+        assert_eq!(term_only.learning_notes[0].note.as_ref(), Some(&note));
         let matched =
             super::super::augment_correction_for_text(&config, &db.visible(), "我打开波特思考");
         assert_eq!(matched.dictionary_text, "BoltScribe");
@@ -634,6 +700,27 @@ mod tests {
         assert!(matches!(
             suggest(&mut db, &config, "r5", &add_word),
             Collected::Skipped
+        ));
+    }
+
+    #[test]
+    fn legacy_rule_allows_learning_a_dictionary_entry_for_its_target() {
+        let mut db = Database::default();
+        let config = manual();
+        let legacy = super::super::tests::LegacyCandidate {
+            term: "BoltScribe".into(),
+            from: Some("波特思考".into()),
+        };
+        assert_eq!(db.add(&[legacy], &config, "old"), 1);
+        let add_word = action(
+            EntryKind::Dictionary,
+            LearningOperation::Add,
+            None,
+            Some(value("BoltScribe", None)),
+        );
+        assert!(matches!(
+            suggest(&mut db, &config, "new", &add_word),
+            Collected::Changed(Some(entry)) if entry.kind == EntryKind::Dictionary && entry.from.is_none()
         ));
     }
 

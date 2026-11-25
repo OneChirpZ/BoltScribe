@@ -869,6 +869,7 @@ mod tests {
             id: "term-1".into(),
             term: "BoltScribe".into(),
             from: Some("波特思考".into()),
+            note: None,
             created_at: String::new(),
             record_id: "record-0".into(),
             enabled: true,
