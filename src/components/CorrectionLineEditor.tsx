@@ -1,3 +1,4 @@
+import { IconArrowRight, IconList, IconPlayerPause, IconPlayerPlay, IconPlus, IconTextSize, IconTrash } from "@tabler/icons-react";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { TextBundle } from "../domain/i18n";
 import {
@@ -19,14 +20,12 @@ type EditorMode = "items" | "text";
 
 export default function CorrectionLineEditor({
   kind,
-  heading,
   value,
   disabledDictionaryTerms = [],
   onChange,
   onDisabledDictionaryTermsChange,
   text,
 }: {
-  heading?: string;
   kind: "dictionary" | "rules";
   value: string;
   disabledDictionaryTerms?: string[];
@@ -70,7 +69,6 @@ export default function CorrectionLineEditor({
   return (
     <div className="correction-line-editor">
       <div className="correction-editor-toolbar">
-        {heading ? <h2>{heading}</h2> : null}
         <span className="correction-item-count">
           {text.correction.itemCount(kind === "dictionary" ? dictionaryEntries.length : rules.length)}
         </span>
@@ -115,7 +113,7 @@ export default function CorrectionLineEditor({
         </div>
       ) : (
         <div
-          className={kind === "dictionary" ? "correction-items-panel dictionary-items-panel" : "correction-items-panel"}
+          className="correction-items-panel"
           id={`${modeTabsId}-items-panel`}
           role="tabpanel"
           aria-labelledby={`${modeTabsId}-items-tab`}
@@ -199,6 +197,7 @@ function ModeSwitch({
           onClick={() => onChange(item)}
           onKeyDown={(event) => handleKeyDown(event, item)}
         >
+          {item === "items" ? <IconList size={15} aria-hidden="true" /> : <IconTextSize size={15} aria-hidden="true" />}
           {item === "items" ? text.correction.itemMode : text.correction.textMode}
         </button>
       ))}
@@ -246,7 +245,7 @@ function DictionaryItems({
     <>
       <form className="dictionary-add-form" onSubmit={addTerm}>
         <label>
-          <span className="field-label">{text.correction.addTerm}</span>
+          <span className="visually-hidden">{text.correction.addTerm}</span>
           <input
             ref={addInputRef}
             value={newTerm}
@@ -263,7 +262,7 @@ function DictionaryItems({
             }}
           />
         </label>
-        <button className="primary small" type="submit">{text.correction.addTerm}</button>
+        <button className="primary small vocabulary-button" type="submit"><IconPlus size={16} aria-hidden="true" />{text.correction.addTerm}</button>
         {addError ? <span className="field-error">{addError}</span> : null}
       </form>
       <section className="dictionary-term-section">
@@ -327,12 +326,7 @@ function DisabledDictionarySection({
         <strong>{text.correction.disabledDictionaryTerms}</strong>
         <span>{text.correction.itemCount(entries.length)}</span>
       </div>
-      <p className="correction-format-help">{text.correction.disabledDictionaryHelp}</p>
-      <div
-        className={`dictionary-chip-list disabled-dictionary-list${entries.length === 0 ? " empty" : ""}`}
-        role="list"
-      >
-        {entries.length === 0 ? <div className="structured-empty dictionary-empty-state">{text.correction.emptyDisabledDictionary}</div> : null}
+      <div className="dictionary-chip-list" role="list">
         {entries.map((line) => (
           <DictionaryRow
             key={line.range.index}
@@ -365,6 +359,9 @@ function DictionaryRow({
   text: TextBundle;
 }) {
   const duplicateDescriptionId = `${line.range.index}-duplicate-term`;
+  const toggleLabel = disabled ? text.correction.enableTerm(line.term) : text.correction.disableTerm(line.term);
+  const deleteLabel = text.correction.deleteTerm(line.term);
+  const ToggleIcon = disabled ? IconPlayerPlay : IconPlayerPause;
   const className = ["dictionary-chip", duplicate ? "duplicate" : "", disabled ? "disabled" : ""]
     .filter(Boolean)
     .join(" ");
@@ -374,21 +371,23 @@ function DictionaryRow({
       <span className="dictionary-chip-text" title={line.term}>{line.term}</span>
       {duplicate ? <span className="visually-hidden" id={duplicateDescriptionId}>{text.correction.duplicateTerm}</span> : null}
       <button
-        className="dictionary-chip-toggle"
+        className="vocabulary-icon-button dictionary-term-toggle"
         type="button"
         onClick={onToggle}
-        aria-label={disabled ? text.correction.enableTerm(line.term) : text.correction.disableTerm(line.term)}
+        aria-label={toggleLabel}
+        title={toggleLabel}
       >
-        {disabled ? text.correction.enableTermAction : text.correction.disableTermAction}
+        <ToggleIcon size={15} aria-hidden="true" />
       </button>
       <button
-        className="dictionary-chip-remove"
+        className="vocabulary-icon-button vocabulary-delete"
         type="button"
         onClick={onDelete}
-        aria-label={text.correction.deleteTerm(line.term)}
+        aria-label={deleteLabel}
+        title={deleteLabel}
         aria-describedby={duplicate ? duplicateDescriptionId : undefined}
       >
-        ×
+        <IconTrash size={15} aria-hidden="true" />
       </button>
     </span>
   );
@@ -450,10 +449,9 @@ function RuleItems({
           <span className="field-label">{text.correction.noteLabel}</span>
           <input value={note} placeholder={text.correction.notePlaceholder} onChange={(event) => setNote(event.target.value)} />
         </label>
-        <button className="primary small" type="submit">{text.correction.addRule}</button>
+        <button className="primary small vocabulary-button" type="submit"><IconPlus size={16} aria-hidden="true" />{text.correction.addRule}</button>
         {addError ? <span className="field-error">{addError}</span> : null}
       </form>
-      <p className="correction-format-help">{text.correction.rulesItemHelp}</p>
       {unparsedRules.length > 0 ? (
         <div className="unparsed-lines-warning" role="status">
           <div>
@@ -469,19 +467,25 @@ function RuleItems({
           </div>
         </div>
       ) : null}
-      <div className="structured-item-list" role="list">
-        {rules.length === 0 ? <div className="structured-empty">{text.correction.emptyRules}</div> : null}
-        {rules.map((line) => (
-          <RuleRow
-            key={line.range.index}
-            line={line}
-            duplicate={duplicateSources.has(normalizedKey(line.source))}
-            onReplace={(nextLine) => onChange(replaceTextLine(value, line.range, nextLine))}
-            onDelete={() => onChange(removeTextLine(value, line.range))}
-            text={text}
-          />
-        ))}
-      </div>
+      {rules.length ? <>
+        <div className="rule-list-heading" aria-hidden="true">
+          <span>{text.correction.sourceLabel}</span>
+          <span>{text.correction.targetLabel}</span>
+          <span>{text.correction.noteLabel}</span>
+        </div>
+        <div className="structured-item-list" role="list">
+          {rules.map((line) => (
+            <RuleRow
+              key={line.range.index}
+              line={line}
+              duplicate={duplicateSources.has(normalizedKey(line.source))}
+              onReplace={(nextLine) => onChange(replaceTextLine(value, line.range, nextLine))}
+              onDelete={() => onChange(removeTextLine(value, line.range))}
+              text={text}
+            />
+          ))}
+        </div>
+      </> : <div className="structured-empty">{text.correction.emptyRules}</div>}
     </>
   );
 }
@@ -502,6 +506,7 @@ function RuleRow({
   const [source, setSource] = useState(line.source);
   const [target, setTarget] = useState(line.target);
   const [note, setNote] = useState(line.note);
+  const deleteLabel = text.correction.deleteRule(line.source, line.target);
 
   useEffect(() => {
     setSource(line.source);
@@ -514,10 +519,9 @@ function RuleRow({
   }
 
   return (
-    <div className="structured-item-row rule-item-row" role="listitem">
-      <span className="structured-line-number">{text.correction.lineNumber(line.range.index + 1)}</span>
+    <div className="rule-item-row" role="listitem">
       <label>
-        <span className="field-label">{text.correction.sourceLabel}</span>
+        <span className="visually-hidden">{text.correction.sourceLabel}</span>
         <input
           value={source}
           aria-invalid={!source.trim()}
@@ -528,9 +532,9 @@ function RuleRow({
           }}
         />
       </label>
-      <span className="rule-arrow" aria-hidden="true">→</span>
+      <IconArrowRight className="rule-arrow" size={16} aria-hidden="true" />
       <label>
-        <span className="field-label">{text.correction.targetLabel}</span>
+        <span className="visually-hidden">{text.correction.targetLabel}</span>
         <input
           value={target}
           aria-invalid={!target.trim()}
@@ -542,7 +546,7 @@ function RuleRow({
         />
       </label>
       <label>
-        <span className="field-label">{text.correction.noteLabel}</span>
+        <span className="visually-hidden">{text.correction.noteLabel}</span>
         <input
           value={note}
           onChange={(event) => {
@@ -552,7 +556,9 @@ function RuleRow({
           }}
         />
       </label>
-      <button className="icon-button" type="button" onClick={onDelete} aria-label={text.correction.deleteRule(line.source, line.target)}>×</button>
+      <button className="vocabulary-icon-button vocabulary-delete" type="button" onClick={onDelete} aria-label={deleteLabel} title={deleteLabel}>
+        <IconTrash size={16} aria-hidden="true" />
+      </button>
       {!source.trim() ? <span className="structured-row-error">{text.correction.sourceRequired}</span> : null}
       {!target.trim() ? <span className="structured-row-error">{text.correction.targetRequired}</span> : null}
       {duplicate ? <span className="structured-row-warning">{text.correction.duplicateRule}</span> : null}

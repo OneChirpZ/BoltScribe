@@ -11,13 +11,11 @@
 }
 
 :root[data-theme="light"] .status-visual,
-:root[data-theme="light"] .hotkey-pill,
-:root[data-theme="light"] .dictionary-chip {
+:root[data-theme="light"] .hotkey-pill {
   border-color: rgba(var(--blue-rgb), 0.34);
 }
 
-:root[data-theme="light"] .summary-item:hover,
-:root[data-theme="light"] .structured-item-row:focus-within {
+:root[data-theme="light"] .summary-item:hover {
   border-color: rgba(var(--blue-rgb), 0.3);
   background: rgba(var(--blue-rgb), 0.065);
 }
@@ -37,7 +35,6 @@
 :root[data-theme="light"] .beta-badge,
 :root[data-theme="light"] .help-tip,
 :root[data-theme="light"] .section-help,
-:root[data-theme="light"] .dictionary-chip-toggle,
 :root[data-theme="light"] .status-chip.warning,
 :root[data-theme="light"] .warning,
 :root[data-theme="light"] code,
@@ -61,13 +58,11 @@
 :root[data-theme="light"] .token-button,
 :root[data-theme="light"] .data-dir-path,
 :root[data-theme="light"] .recording-cleanup-storage-item,
-:root[data-theme="light"] .settings-subsection,
-:root[data-theme="light"] .disabled-dictionary-section {
+:root[data-theme="light"] .settings-subsection {
   background: var(--fill-soft);
 }
 
-:root[data-theme="light"] .segmented-control button:hover:not(.active),
-:root[data-theme="light"] .dictionary-chip-remove:hover {
+:root[data-theme="light"] .segmented-control button:hover:not(.active) {
   background: var(--fill-hover);
 }
 
@@ -96,9 +91,17 @@
 
 :root[data-theme="light"] .permission-complete,
 :root[data-theme="light"] .permission-status.ok,
-:root[data-theme="light"] .recording-cleanup-storage-item.reclaimable > strong,
-:root[data-theme="light"] .dictionary-chip.disabled .dictionary-chip-toggle {
+:root[data-theme="light"] .recording-cleanup-storage-item.reclaimable > strong {
   color: #2f714d;
+}
+
+:root[data-theme="light"] .learning-change-row[data-status="applied"] .learning-change-state {
+  color: #2f714d;
+}
+
+:root[data-theme="light"] .learning-change-row[data-status="pending"] .learning-change-state,
+:root[data-theme="light"] .learning-approve.secondary {
+  color: #295f92;
 }
 
 :root[data-theme="light"] .history-action-log.secondary,

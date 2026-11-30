@@ -1,3 +1,4 @@
+import { IconFileText, IconX } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import type { HistoryRecord, LearningActivity } from "../types";
 
@@ -62,20 +63,25 @@ export default function LearningSourceDialog({ record, activity, language, onClo
   return (
     <dialog ref={dialog} className="learning-source-dialog" aria-labelledby="learning-source-title" onClose={onClose}>
       <header className="panel-header">
-        <div>
-          <h1 id="learning-source-title">{title}</h1>
-          <time dateTime={record.created_at}>{new Date(record.created_at).toLocaleString(language)}</time>
+        <div className="vocabulary-page-title">
+          <span className="vocabulary-title-icon"><IconFileText size={20} aria-hidden="true" /></span>
+          <div>
+            <h1 id="learning-source-title">{title}</h1>
+            <time dateTime={record.created_at}>{new Date(record.created_at).toLocaleString(language)}</time>
+          </div>
         </div>
-        <button className="secondary small" type="button" autoFocus onClick={onClose}>{text.close}</button>
+        <button className="secondary small vocabulary-button" type="button" autoFocus onClick={onClose}>
+          <IconX size={15} aria-hidden="true" />{text.close}
+        </button>
       </header>
       <div className="learning-source-content" tabIndex={0} role="region" aria-labelledby="learning-source-title">
         {stages.map(({ title, value, empty }) => (
-          <section key={title}>
+          <section key={title} className="learning-source-stage">
             <h2>{title}</h2>
             {value ? <p>{value}</p> : <p className="learning-source-empty">{empty}</p>}
           </section>
         ))}
-        <section>
+        <section className="learning-source-model">
           <h2>{text.model}</h2>
           {activity?.model_output ? <pre>{activity.model_output}</pre> : <p className="learning-source-empty">{inProgress ? text.pendingModel : text.missing}</p>}
           {activity?.entries.length ? (

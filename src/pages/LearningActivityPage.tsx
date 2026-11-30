@@ -1,3 +1,8 @@
+import {
+  IconActivity, IconArrowUpRight, IconCheck, IconChevronRight, IconCircleCheck, IconCircleMinus, IconCpu,
+  IconExclamationCircle, IconFileText, IconFilter, IconHistory, IconInfoCircle, IconListDetails, IconRefresh,
+  IconSparkles,
+} from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { appApi, type LearningApi } from "../app/api";
 import { defaultLearningConfig } from "../domain/learning";
@@ -132,78 +137,102 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
   return (
     <section className="panel learning-activity-page">
       <header className="learning-activity-header">
-        <div className="learning-activity-title">
+        <div className="vocabulary-page-title">
+          <span className="vocabulary-title-icon"><IconSparkles size={22} aria-hidden="true" /></span>
           <h1>{text.title}</h1>
-          <button ref={helpButton} type="button" className="secondary small" aria-haspopup="dialog"
-            aria-controls="learning-help-dialog" onClick={() => helpDialog.current?.showModal()}>{text.help}</button>
         </div>
-        <label className="checkbox-row">
-          <input type="checkbox" checked={learning.enabled} disabled={status?.observation.supported === false && !learning.enabled}
-            onChange={(event) => onChange({ ...config, learning: { ...learning, enabled: event.target.checked } })} />
-          <span>{text.enabled}</span>
-        </label>
+        <div className="learning-toolbar-actions">
+          <button ref={helpButton} type="button" className="secondary small vocabulary-button" aria-haspopup="dialog"
+            aria-controls="learning-help-dialog" onClick={() => helpDialog.current?.showModal()}>
+            <IconInfoCircle size={16} aria-hidden="true" />{text.help}
+          </button>
+          <label className="learning-toggle">
+            <span className="nav-toggle">
+              <input type="checkbox" checked={learning.enabled} disabled={status?.observation.supported === false && !learning.enabled}
+                onChange={(event) => onChange({ ...config, learning: { ...learning, enabled: event.target.checked } })} />
+            </span>
+            <span>{text.enabled}</span>
+          </label>
+        </div>
       </header>
       <dialog ref={helpDialog} id="learning-help-dialog" className="learning-help-dialog"
         aria-labelledby="learning-help-title" onClose={() => helpButton.current?.focus()}>
         <header className="panel-header">
-          <h2 id="learning-help-title">{text.helpTitle}</h2>
+          <h2 id="learning-help-title"><IconInfoCircle size={20} aria-hidden="true" />{text.helpTitle}</h2>
           <button type="button" className="secondary small" onClick={() => helpDialog.current?.close()}>{text.closeHelp}</button>
         </header>
         <p>{text.helpObserve}</p>
         <p>{text.helpSend}</p>
         <p>{text.helpStore}</p>
       </dialog>
-      <div className="learning-activity-settings">
-        <div>
-          <strong>{availability}</strong>
-          <span>{service && savedLearning.llm.model.trim() ? `${service.name} / ${savedLearning.llm.model}` : text.unconfigured}</span>
-        </div>
-        <button type="button" className="secondary small" onClick={onOpenModels}>{text.configure}</button>
-      </div>
       {recordId ? (
         <div className="learning-record-filter">
-          <span>{text.filtered}</span>
-          {onClearRecordFilter ? <button type="button" className="secondary small" onClick={onClearRecordFilter}>{text.allRecords}</button> : null}
+          <span><IconFilter size={16} aria-hidden="true" />{text.filtered}</span>
+          {onClearRecordFilter ? <button type="button" className="secondary small vocabulary-button" onClick={onClearRecordFilter}>{text.allRecords}</button> : null}
         </div>
       ) : null}
       {error ? <p className="learning-error" role="alert">{error}</p> : null}
-      <section className="learning-activity-current" aria-labelledby="learning-current-title">
-        <header className="learning-activity-current-heading">
-          <h2 id="learning-current-title">{text.current}</h2>
-          {activity.active.length === 0 ? <p className="learning-activity-idle" role="status">{loading ? text.loading : text.idle}</p> : null}
-        </header>
+      <section className="learning-overview" aria-labelledby="learning-current-title">
+        <div className="learning-overview-grid">
+          <div className="learning-overview-item">
+            <span className="learning-overview-icon" data-running={activity.active.length > 0}><IconActivity size={20} aria-hidden="true" /></span>
+            <div>
+              <h2 id="learning-current-title">{text.current}</h2>
+              <strong>{availability}</strong>
+              {activity.active.length === 0 ? <p className="learning-activity-idle" role="status">{loading ? text.loading : text.idle}</p> : null}
+            </div>
+          </div>
+          <div className="learning-overview-item">
+            <span className="learning-overview-icon"><IconCpu size={20} aria-hidden="true" /></span>
+            <div>
+              <h2>{text.model}</h2>
+              <strong>{service && savedLearning.llm.model.trim() ? `${service.name} / ${savedLearning.llm.model}` : text.unconfigured}</strong>
+            </div>
+            <button type="button" className="secondary small vocabulary-button" onClick={onOpenModels}>
+              {text.configure}<IconArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
         {activity.active.length ? <ul className="learning-activity-list">
           {activity.active.map((item) => <ActivityRow key={item.id} item={item} language={language} now={now} sourceRecordId={recordId} onOpenRecord={onOpenRecord} />)}
         </ul> : null}
       </section>
-      {orderedChanges.length ? (
-        <section aria-labelledby="learning-changes-title">
-          <h2 id="learning-changes-title">{changeText.title}</h2>
-          {changeError ? <p className="learning-error" role="alert">{changeError}</p> : null}
-          <ul className="learning-changes-list">
-            {orderedChanges.slice(0, changeLimit).map((change) => <ChangeRow key={change.id}
-              change={change} language={language} sourceRecordId={recordId} resolving={resolving}
-              onResolve={resolveChange} onOpenRecord={onOpenRecord} />)}
-          </ul>
-          {orderedChanges.length > changeLimit ? (
-            <button className="secondary small" type="button" onClick={() => setChangeLimit(changeLimit + changePageSize)}>{changeText.more}</button>
-          ) : null}
+      <div className="learning-dashboard">
+        {orderedChanges.length ? (
+          <section className="learning-list-panel" aria-labelledby="learning-changes-title">
+            <header className="learning-list-heading">
+              <h2 id="learning-changes-title"><IconListDetails size={19} aria-hidden="true" />{changeText.title}</h2>
+            </header>
+            {changeError ? <p className="learning-error" role="alert">{changeError}</p> : null}
+            <ul className="learning-changes-list">
+              {orderedChanges.slice(0, changeLimit).map((change) => <ChangeRow key={change.id}
+                change={change} language={language} sourceRecordId={recordId} resolving={resolving}
+                onResolve={resolveChange} onOpenRecord={onOpenRecord} />)}
+            </ul>
+            {orderedChanges.length > changeLimit ? (
+              <footer className="learning-list-footer">
+                <button className="secondary small vocabulary-button" type="button" onClick={() => setChangeLimit(changeLimit + changePageSize)}>{changeText.more}</button>
+              </footer>
+            ) : null}
+          </section>
+        ) : null}
+        <section className="learning-list-panel" aria-labelledby="learning-history-title">
+          <header className="learning-list-heading">
+            <h2 id="learning-history-title"><IconHistory size={19} aria-hidden="true" />{text.history}</h2>
+            <button className="secondary small vocabulary-button" type="button" disabled={loading} onClick={() => { setLoading(true); void refresh(); }}>
+              <IconRefresh size={15} aria-hidden="true" />{text.refresh}
+            </button>
+          </header>
+          {activity.history.length ? <ul className="learning-activity-list">
+            {activity.history.map((item) => <ActivityRow key={item.id} item={item} language={language} now={now} sourceRecordId={recordId} onOpenRecord={onOpenRecord} />)}
+          </ul> : <p className="learning-empty">{loading ? text.loading : text.empty}</p>}
+          {pageIndex > 0 || activity.has_more ? <div className="learning-list-footer learning-pagination">
+            <button type="button" className="secondary small vocabulary-button" disabled={loading || pageIndex === 0} onClick={() => changePage(pageIndex - 1)}>{text.previous}</button>
+            <span>{text.page(pageIndex + 1)}</span>
+            <button type="button" className="secondary small vocabulary-button" disabled={loading || !activity.has_more} onClick={() => changePage(pageIndex + 1)}>{text.next}</button>
+          </div> : null}
         </section>
-      ) : null}
-      <section className="learning-activity-history" aria-labelledby="learning-history-title">
-        <header className="learning-activity-heading">
-          <h2 id="learning-history-title">{text.history}</h2>
-          <button className="secondary small" type="button" disabled={loading} onClick={() => { setLoading(true); void refresh(); }}>{text.refresh}</button>
-        </header>
-        {activity.history.length ? <ul className="learning-activity-list">
-          {activity.history.map((item) => <ActivityRow key={item.id} item={item} language={language} now={now} sourceRecordId={recordId} onOpenRecord={onOpenRecord} />)}
-        </ul> : <p className="learning-empty">{loading ? text.loading : text.empty}</p>}
-        {pageIndex > 0 || activity.has_more ? <div className="history-pagination">
-          <button type="button" className="secondary small" disabled={loading || pageIndex === 0} onClick={() => changePage(pageIndex - 1)}>{text.previous}</button>
-          <span>{text.page(pageIndex + 1)}</span>
-          <button type="button" className="secondary small" disabled={loading || !activity.has_more} onClick={() => changePage(pageIndex + 1)}>{text.next}</button>
-        </div> : null}
-      </section>
+      </div>
     </section>
   );
 }
@@ -219,27 +248,31 @@ function ChangeRow({ change, language, sourceRecordId, resolving, onResolve, onO
   const text = learningChangeText(language);
   const inactive = change.status === "applied" && change.effective === false;
   return (
-    <li className="learning-change-row">
+    <li className="learning-change-row" data-status={inactive ? "inactive" : change.status}>
       <div className="learning-change-heading">
         <strong>{text.operations[change.operation]} · {text.kinds[change.kind]}</strong>
-        <span aria-live="polite">{text[change.origin]} · {inactive ? text.inactive : text.states[change.status]}</span>
+        <span className="learning-change-state" aria-live="polite">{text[change.origin]} · {inactive ? text.inactive : text.states[change.status]}</span>
       </div>
       <LearningChangeValues change={change} language={language} />
       {change.reason ? <p className="learning-activity-reason">{change.reason}</p> : null}
-      <div className="learning-change-actions">
-        {change.status === "pending" ? <>
-          <button className="secondary small" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "approve"); }}>{text.approve}</button>
-          <button className="secondary small" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "dismiss"); }}>{text.dismiss}</button>
-        </> : null}
-        {change.status === "applied" && !inactive ? (
-          <button className="secondary small" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "undo"); }}>{text.undo}</button>
-        ) : null}
-        <button className="secondary small" type="button" onClick={() => {
-          onOpenRecord(sourceRecordId ?? change.record_id, change.activity_id ?? undefined);
-        }}>{text.source}</button>
-        <time dateTime={change.created_at}>{new Date(change.created_at).toLocaleString(language)}</time>
-      </div>
       {inactive ? <p className="learning-activity-reason">{text.inactiveReason}</p> : null}
+      <div className="learning-change-footer">
+        <time dateTime={change.created_at}>{new Date(change.created_at).toLocaleString(language)}</time>
+        <div className="learning-change-actions">
+          {change.status === "pending" ? <>
+            <button className="secondary small vocabulary-button learning-approve" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "approve"); }}>
+              <IconCheck size={15} aria-hidden="true" />{text.approve}
+            </button>
+            <button className="secondary small vocabulary-button" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "dismiss"); }}>{text.dismiss}</button>
+          </> : null}
+          {change.status === "applied" && !inactive ? (
+            <button className="secondary small vocabulary-button" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "undo"); }}>{text.undo}</button>
+          ) : null}
+          <button className="secondary small vocabulary-button" type="button" onClick={() => {
+            onOpenRecord(sourceRecordId ?? change.record_id, change.activity_id ?? undefined);
+          }}><IconFileText size={15} aria-hidden="true" />{text.source}</button>
+        </div>
+      </div>
     </li>
   );
 }
@@ -255,23 +288,26 @@ function ActivityRow({ item, language, now, sourceRecordId, onOpenRecord }: { it
   const seconds = Math.max(0, Math.floor((now - new Date(item.updated_at).getTime()) / 1000));
   const reason = activityReasonLabel(item.reason, language);
   const detailRecordId = sourceRecordId && item.additional_record_ids?.includes(sourceRecordId) ? sourceRecordId : item.record_id;
+  const failed = item.state === "failed" || item.state === "interrupted";
+  const StateIcon = active ? IconActivity : failed ? IconExclamationCircle : item.state === "learned" ? IconCircleCheck : IconCircleMinus;
   return (
-    <li className={`learning-activity-row learning-activity-${item.state}`}>
+    <li className="learning-activity-row" data-state={item.state}>
       <div className="learning-activity-result">
-        <strong className="learning-activity-state">{summary}</strong>
-        {active ? <p className="learning-activity-progress"><span className="learning-live-dot" aria-hidden="true" />{progress}<span className="learning-activity-elapsed">{text.elapsed(seconds)}</span></p> : null}
+        <strong className="learning-activity-state"><StateIcon size={17} aria-hidden="true" />{summary}</strong>
+        {active ? <p className="learning-activity-progress">{progress}<span className="learning-activity-elapsed">{text.elapsed(seconds)}</span></p> : null}
         {item.entries.length ? <ul className="learning-activity-terms">
           {item.entries.map((entry) => <li key={entry.id}>{entry.from ? <><span>{entry.from}</span><span aria-hidden="true">→</span></> : null}<strong>{entry.term}</strong></li>)}
         </ul> : null}
         {!active && reason && item.reason !== "no_change" ? <p className="learning-activity-reason">{reason}</p> : null}
-        {item.error ? <p className="learning-error">{item.error}</p> : null}
+        {item.error ? <p className="learning-activity-error">{item.error}</p> : null}
       </div>
       <dl className="learning-activity-meta">
         <div className="learning-activity-started"><dt>{text.started}</dt><dd><time dateTime={item.started_at}>{startedAt}</time></dd></div>
         {item.finished_at ? <div className="learning-activity-finished"><dt>{text.finished}</dt><dd><time dateTime={item.finished_at}>{new Date(item.finished_at).toLocaleString(language)}</time></dd></div> : null}
         {item.model ? <div className="learning-activity-model"><dt>{text.model}</dt><dd>{[item.service_id, item.model].filter(Boolean).join(" / ")}</dd></div> : null}
       </dl>
-      <button type="button" className="secondary small learning-activity-action" onClick={() => onOpenRecord(detailRecordId, item.id)} aria-label={`${text.details} · ${startedAt}`}>{text.details}</button>
+      <button type="button" className="vocabulary-quiet-button learning-activity-action" onClick={() => onOpenRecord(detailRecordId, item.id)}
+        aria-label={`${text.details} · ${startedAt}`}>{text.details}<IconChevronRight size={15} aria-hidden="true" /></button>
     </li>
   );
 }

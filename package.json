@@ -33,6 +33,7 @@
     "version:check": "node scripts/check-version.mjs"
   },
   "dependencies": {
+    "@tabler/icons-react": "3.54.0",
     "@tauri-apps/api": "2.11.0",
     "react": "18.2.0",
     "react-dom": "18.2.0"

@@ -179,9 +179,9 @@ pre {
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 12px;
   color: var(--text);
-  background: var(--bg);
+  background: var(--surface);
 }
 
 .learning-source-dialog[open] {
@@ -189,33 +189,42 @@ pre {
   flex-direction: column;
 }
 
-.learning-source-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.learning-source-dialog::backdrop { background: var(--scrim); }
 .learning-source-dialog .panel-header {
   flex: none;
   margin: 0;
   border-bottom: 1px solid var(--line);
-  padding: 18px 24px;
+  padding: 15px 18px;
 }
+.learning-source-dialog h1 { font-size: 20px; }
 .learning-source-dialog time { color: var(--muted); font-size: 12px; }
 
 .learning-source-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
+  align-items: start;
+  gap: 10px;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  padding: 20px 24px 24px;
+  padding: 16px 18px 18px;
 }
 
-.learning-source-content section + section {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
+.learning-source-stage,
+.learning-source-model {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 13px;
+  background: var(--fill-subtle);
 }
 
-.learning-source-content h2 { margin-bottom: 8px; font-size: 15px; }
+.learning-source-model { grid-column: 1 / -1; }
+.learning-source-content h2 { margin: 0 0 7px; font-size: 14px; }
 .learning-source-content h3 { margin: 12px 0 6px; color: var(--muted); font-size: 13px; }
 .learning-source-content ul { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
-.learning-source-content pre { margin: 0; overflow: visible; }
+.learning-source-content pre { padding: 10px; border-radius: 6px; background: var(--surface-input); font-size: 12px; }
 .learning-source-content p,
-.learning-source-content pre { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.learning-source-content pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
 .learning-source-empty { color: var(--muted); }

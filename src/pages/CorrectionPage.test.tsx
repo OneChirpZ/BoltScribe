@@ -20,3 +20,23 @@ it("updates the assembled prompt and preserves requirements when switching edito
   fireEvent.click(screen.getByRole("tab", {name:"模板"}));
   expect((screen.getByRole("textbox", {name:"纠错要求"}) as HTMLTextAreaElement).value).toBe("保留技术术语");
 });
+
+it("switches vocabulary sources by keyboard and preserves a manual draft and learned search", async () => {
+  const { config } = createBrowserPreviewState();
+  render(<CorrectionPage section="dictionary" config={config} onChange={() => {}} text={translations["zh-CN"]} />);
+  const manual = screen.getByRole("tab", { name: "手动词条" });
+  const learned = screen.getByRole("tab", { name: "自学习词条" });
+
+  fireEvent.change(screen.getByRole("textbox", { name: "添加词条" }), { target: { value: "Draft term" } });
+  fireEvent.keyDown(manual, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(learned);
+  expect(learned.getAttribute("aria-selected")).toBe("true");
+  await screen.findByText("Kubernetes");
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "DemoTerm" } });
+  expect(screen.queryByText("Kubernetes")).toBeNull();
+
+  fireEvent.keyDown(learned, { key: "Home" });
+  expect((screen.getByRole("textbox", { name: "添加词条" }) as HTMLInputElement).value).toBe("Draft term");
+  fireEvent.click(learned);
+  expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("DemoTerm");
+});

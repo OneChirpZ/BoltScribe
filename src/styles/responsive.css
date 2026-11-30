@@ -158,8 +158,6 @@
   }
 
   .correction-prompt-workspace,
-  .rule-item-row,
-  .rule-add-form,
   .correction-variable-entry {
     grid-template-columns: 1fr;
   }
@@ -233,8 +231,6 @@
     height: auto;
   }
 
-  .rule-add-form,
-  .rule-item-row,
   .correction-variable-entry {
     grid-template-columns: 1fr;
   }

@@ -1,3 +1,4 @@
+import { IconArrowUpRight, IconCpu, IconFileText, IconRefresh, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { appApi, type LearningApi } from "../app/api";
 import { LearningChangeValues } from "../components/LearningChangeValues";
@@ -112,24 +113,44 @@ export default function LearningSection({ config, onChange, onOpenModels, onOpen
     && change.status === "applied" && change.effective === true);
 
   return (
-    <section className="dictionary-source-card learning-section" aria-label={heading}>
+    <section className="learning-section" aria-label={heading}>
       <header className="learning-entries-toolbar">
-        <div className="learning-entries-heading">
-          <h2>{heading} <span className="learning-count">{text.count(entriesForKind.length)}</span></h2>
-          {showSettings ? <label className="checkbox-row">
-            <input type="checkbox" checked={learning.enabled} disabled={status?.observation.supported !== true && !learning.enabled} onChange={(event) => {
-              onChange({ ...config, learning: { ...learning, enabled: event.target.checked } });
-            }} />
-            <span>{text.enabled}</span>
-          </label> : null}
-        </div>
-        <div className="learning-search-row">
+        <div className="learning-search-field">
+          <IconSearch size={16} aria-hidden="true" />
           <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={query} onChange={(event) => setQuery(event.target.value)} />
-          <button type="button" className="secondary small" disabled={loading || mutating} onClick={() => { void refresh(); }}>{text.refresh}</button>
-          {onOpenLearning ? <button className="secondary small" type="button" onClick={onOpenLearning}>{text.activity}</button> : null}
+        </div>
+        <div className="learning-toolbar-actions">
+          {!loading ? <span className="learning-count">{text.count(filtered.length)}</span> : null}
+          <button type="button" className="secondary small vocabulary-button" disabled={loading || mutating} onClick={() => { void refresh(); }}>
+            <IconRefresh size={15} aria-hidden="true" />{text.refresh}
+          </button>
+          {onOpenLearning ? <button className="secondary small vocabulary-button" type="button" onClick={onOpenLearning}>
+            {text.activity}<IconArrowUpRight size={15} aria-hidden="true" />
+          </button> : null}
         </div>
       </header>
-      {status?.processing ? <span role="status">{text.processing}</span> : status?.pending ? <span role="status">{text.pending}</span> : null}
+      {showSettings ? <div className="learning-settings">
+        <div className="learning-settings-bar">
+          <div className="learning-model-reference">
+            <IconCpu size={17} aria-hidden="true" />
+            <span>{text.modelTitle}</span>
+            <strong>{service && model.model.trim() ? `${service.name} / ${model.model}` : modelText.unconfigured}</strong>
+            {onOpenModels ? <button className="secondary small vocabulary-button" type="button" onClick={onOpenModels}>{modelText.configure}</button> : null}
+          </div>
+          <label className="learning-toggle" title={text.enabledHelp}>
+            <span className="nav-toggle">
+              <input type="checkbox" checked={learning.enabled} disabled={status?.observation.supported !== true && !learning.enabled} onChange={(event) => {
+                onChange({ ...config, learning: { ...learning, enabled: event.target.checked } });
+              }} />
+            </span>
+            <span>{text.enabled}</span>
+          </label>
+        </div>
+        {learning.enabled && (!model.model.trim() || !service?.api_key.trim() || !service?.endpoint.trim())
+          ? <p className="learning-help">{text.modelRequired}</p> : null}
+        {status?.observation.supported === false ? <p className="learning-help">{text.unsupported}</p> : null}
+      </div> : null}
+      {status?.processing || status?.pending ? <p className="learning-help" role="status">{status.processing ? text.processing : text.pending}</p> : null}
       {error ? <p className="learning-error" role="alert">{error}</p> : null}
       {status?.last_error ? <p className="learning-error" role="alert">{status.last_error}</p> : null}
       {notice ? <p className="learning-help" role="status">{notice}</p> : null}
@@ -141,17 +162,22 @@ export default function LearningSection({ config, onChange, onOpenModels, onOpen
             return (
               <li key={entry.id} className={entry.enabled ? "learning-entry" : "learning-entry disabled"}>
                 <div className="learning-entry-content">
-                  {entry.from ? <><span className="learning-entry-from">{entry.from}</span>{" "}<span aria-hidden="true">→</span>{" "}</> : null}
-                  <strong>{entry.term}</strong>
-                  {entry.note ? <> <span className="learning-entry-description">{entry.note.text}</span></> : null}
+                  <div className="learning-entry-term">
+                    {entry.from ? <><span className="learning-entry-from">{entry.from}</span>{" "}<span className="learning-entry-arrow" aria-hidden="true">→</span>{" "}</> : null}
+                    <strong>{entry.term}</strong>
+                  </div>
+                  {entry.note ? <span className="learning-entry-description">{entry.note.text}</span> : null}
                 </div>
                 <div className="learning-entry-actions">
                   {Number.isFinite(date) ? <time className="learning-entry-date" dateTime={entry.created_at} title={`${text.created} ${dates.full.format(date)}`}>{dates.short.format(date)}</time> : null}
-                  {onOpenRecord && entry.record_id ? <button type="button" className="secondary small" onClick={() => onOpenRecord(entry.record_id)}>{changeText.source}</button> : null}
-                  <label className="checkbox-row" title={entry.enabled ? text.enabledTerm : text.disabledTerm}>
+                  {onOpenRecord && entry.record_id ? <button type="button" className="secondary small vocabulary-button" onClick={() => onOpenRecord(entry.record_id)}>
+                    <IconFileText size={15} aria-hidden="true" />{changeText.source}
+                  </button> : null}
+                  <label className="nav-toggle" title={entry.enabled ? text.enabledTerm : text.disabledTerm}>
                     <input type="checkbox" aria-label={`${text.enabledTerm} ${label}`} checked={entry.enabled} disabled={mutating} onChange={() => { void mutate(entry, false); }} />
                   </label>
-                  <button type="button" className="secondary small" aria-label={`${text.remove} ${label}`} disabled={mutating} onClick={() => { void mutate(entry, true); }}>{text.remove}</button>
+                  <button type="button" className="vocabulary-icon-button vocabulary-delete" aria-label={`${text.remove} ${label}`} title={text.remove}
+                    disabled={mutating} onClick={() => { void mutate(entry, true); }}><IconTrash size={16} aria-hidden="true" /></button>
                 </div>
               </li>
             );
@@ -164,17 +190,6 @@ export default function LearningSection({ config, onChange, onOpenModels, onOpen
           {appliedManual.map((change) => <li key={change.id}><LearningChangeValues change={change} language={language} /></li>)}
         </ul>
       </aside> : null}
-      {showSettings ? <footer className="learning-settings">
-        <div className="learning-model-reference">
-          <div><strong>{text.modelTitle}</strong><span>{service && model.model.trim() ? `${service.name} / ${model.model}` : modelText.unconfigured}</span></div>
-          {onOpenModels ? <button className="secondary small" type="button" onClick={onOpenModels}>{modelText.configure}</button> : null}
-        </div>
-
-        <p className="learning-help">{text.enabledHelp}</p>
-        {learning.enabled && (!model.model.trim() || !service?.api_key.trim() || !service?.endpoint.trim())
-          ? <p className="learning-help">{text.modelRequired}</p> : null}
-        {status?.observation.supported === false ? <p className="learning-help">{text.unsupported}</p> : null}
-      </footer> : null}
     </section>
   );
 }

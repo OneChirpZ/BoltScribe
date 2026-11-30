@@ -1,4 +1,5 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { IconBook, IconPencil, IconReplace, IconSparkles } from "@tabler/icons-react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { AppConfig, PromptVariable } from "../types";
 import CorrectionLineEditor from "../components/CorrectionLineEditor";
 import TokenButton from "../components/TokenButton";
@@ -6,10 +7,13 @@ import type { TextBundle } from "../domain/i18n";
 import type { CorrectionSection } from "../domain/navigation";
 import { buildPromptPreview, isBuiltinVariable, normalizeVariableName, variableToken } from "../domain/promptTemplate";
 import { enabledDictionaryText, reconcileDisabledDictionaryTerms } from "../domain/correctionText";
+import { learningText } from "../domain/learning";
 import LearningSection from "./LearningSection";
 
 const promptEditors = ["template", "system", "variables"] as const;
 type PromptEditor = (typeof promptEditors)[number];
+const vocabularySources = ["manual", "learned"] as const;
+type VocabularySource = (typeof vocabularySources)[number];
 
 export default function CorrectionPage({
   config,
@@ -59,6 +63,8 @@ export default function CorrectionPage({
     template: text.correction.template,
     system: text.correction.systemPrompt, variables: text.correction.variablesNav,
   };
+  const isDictionary = section === "dictionary";
+  const VocabularyIcon = isDictionary ? IconBook : IconReplace;
 
   function updateDictionaryLines(value: string) {
     onChange({
@@ -159,38 +165,27 @@ export default function CorrectionPage({
 
   return (
     <section className={`panel correction-page correction-page-${section}`}>
-      <header className="correction-subpage-header">
+      <header className={section === "prompt" ? "correction-subpage-header" : "vocabulary-page-title"}>
+        {section !== "prompt" ? <span className="vocabulary-title-icon"><VocabularyIcon size={22} aria-hidden="true" /></span> : null}
         <h1>{sectionTitle}</h1>
-        {section === "rules" ? <p>{text.correction.rulesDescription}</p> : null}
       </header>
 
       <div className={`correction-subpage-body correction-subpage-body-${section}`}>
-        {section === "dictionary" ? (
-          <div className="dictionary-workspace">
-            <section className="dictionary-source-card">
-              <CorrectionLineEditor
-                heading={config.ui.app_language === "en-US" ? "Manual entries" : "手动词条"}
-                kind="dictionary"
-                value={dictionaryText}
-                disabledDictionaryTerms={disabledDictionaryTerms}
-                onChange={updateDictionaryLines}
-                onDisabledDictionaryTermsChange={updateDisabledDictionaryTerms}
-                text={text}
-              />
-            </section>
-            <LearningSection config={config} onChange={onChange} onOpenModels={onOpenModels} onOpenLearning={onOpenLearning} onOpenRecord={onOpenRecord} />
-          </div>
-        ) : null}
-
-        {section === "rules" ? (
-          <div className="rules-workspace">
-            <section className="dictionary-source-card">
-              <CorrectionLineEditor
-                heading={config.ui.app_language === "en-US" ? "Manual rules" : "手动规则"}
-                kind="rules" value={correctionRulesText} onChange={updateCorrectionRuleLines} text={text} />
-            </section>
-            <LearningSection kind="rule" config={config} onChange={onChange} onOpenLearning={onOpenLearning} onOpenRecord={onOpenRecord} />
-          </div>
+        {section !== "prompt" ? (
+          <VocabularyWorkspace
+            key={section}
+            language={config.ui.app_language}
+            isDictionary={isDictionary}
+            manual={isDictionary ? (
+              <CorrectionLineEditor kind="dictionary" value={dictionaryText} text={text}
+                disabledDictionaryTerms={disabledDictionaryTerms} onChange={updateDictionaryLines}
+                onDisabledDictionaryTermsChange={updateDisabledDictionaryTerms} />
+            ) : (
+              <CorrectionLineEditor kind="rules" value={correctionRulesText} onChange={updateCorrectionRuleLines} text={text} />
+            )}
+            learned={<LearningSection kind={isDictionary ? "dictionary" : "rule"} config={config} onChange={onChange}
+              onOpenModels={onOpenModels} onOpenLearning={onOpenLearning} onOpenRecord={onOpenRecord} />}
+          />
         ) : null}
 
         {section === "prompt" ? (
@@ -290,6 +285,57 @@ export default function CorrectionPage({
 
       </div>
     </section>
+  );
+}
+
+function VocabularyWorkspace({ language, isDictionary, manual, learned }: {
+  language: string;
+  isDictionary: boolean;
+  manual: ReactNode;
+  learned: ReactNode;
+}) {
+  const [source, setSource] = useState<VocabularySource>("manual");
+  const id = useId();
+  const text = learningText(language);
+  const tabs = useRef<Record<VocabularySource, HTMLButtonElement | null>>({ manual: null, learned: null });
+  const labels = {
+    manual: isDictionary ? text.manualTerms : text.manualRules,
+    learned: isDictionary ? text.terms : text.rules,
+  };
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    let next: VocabularySource;
+    if (event.key === "Home") next = "manual";
+    else if (event.key === "End") next = "learned";
+    else if (event.key === "ArrowLeft" || event.key === "ArrowRight") next = source === "manual" ? "learned" : "manual";
+    else return;
+
+    event.preventDefault();
+    setSource(next);
+    tabs.current[next]?.focus();
+  }
+
+  return (
+    <div className="vocabulary-workspace">
+      <div className="vocabulary-tabs" role="tablist" aria-label={text.sourceTabs}>
+        {vocabularySources.map((item) => {
+          const Icon = item === "manual" ? IconPencil : IconSparkles;
+          return (
+            <button key={item} ref={(element) => { tabs.current[item] = element; }} type="button" role="tab"
+              id={`${id}-${item}-tab`} aria-controls={`${id}-${item}-panel`} aria-selected={source === item}
+              tabIndex={source === item ? 0 : -1} onClick={() => setSource(item)} onKeyDown={handleKeyDown}>
+              <Icon size={16} aria-hidden="true" />{labels[item]}
+            </button>
+          );
+        })}
+      </div>
+      {vocabularySources.map((item) => (
+        <div key={item} className="vocabulary-pane" id={`${id}-${item}-panel`} role="tabpanel"
+          aria-labelledby={`${id}-${item}-tab`} hidden={source !== item}>
+          {item === "manual" ? manual : learned}
+        </div>
+      ))}
+    </div>
   );
 }
 
