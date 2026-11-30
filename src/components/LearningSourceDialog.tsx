@@ -63,14 +63,14 @@ export default function LearningSourceDialog({ record, activity, language, onClo
   return (
     <dialog ref={dialog} className="learning-source-dialog" aria-labelledby="learning-source-title" onClose={onClose}>
       <header className="panel-header">
-        <div className="vocabulary-page-title">
-          <span className="vocabulary-title-icon"><IconFileText size={20} aria-hidden="true" /></span>
+        <div className="page-heading">
+          <span className="page-heading-icon"><IconFileText size={20} aria-hidden="true" /></span>
           <div>
             <h1 id="learning-source-title">{title}</h1>
             <time dateTime={record.created_at}>{new Date(record.created_at).toLocaleString(language)}</time>
           </div>
         </div>
-        <button className="secondary small vocabulary-button" type="button" autoFocus onClick={onClose}>
+        <button className="secondary small compact-button" type="button" autoFocus onClick={onClose}>
           <IconX size={15} aria-hidden="true" />{text.close}
         </button>
       </header>

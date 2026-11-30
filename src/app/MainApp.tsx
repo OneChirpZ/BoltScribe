@@ -1,3 +1,4 @@
+import { IconFolder } from "@tabler/icons-react";
 import NavButton from "../components/NavButton";
 import InputStatsCard from "../components/InputStatsCard";
 import PermissionGuide from "../components/PermissionGuide";
@@ -89,7 +90,7 @@ export default function MainApp() {
 
   return (
     <div className="app-shell">
-      <aside className={page === "correction" ? "sidebar correction-active" : "sidebar"}>
+      <aside className="sidebar">
         <div className="brand">
           <img className="brand-mark" src={appIconUrl} alt="" aria-hidden="true" />
           <div className="brand-copy">
@@ -167,9 +168,9 @@ export default function MainApp() {
           <NavButton current={page} page="settings" onClick={configActions.requestPageChange} label={text.nav.settings} />
         </nav>
         <div className="sidebar-footer">
-          <InputStatsCard stats={historyState.stats} text={text} />
-          <button className="ghost-button" onClick={() => { void systemActions.openAppDir(); }}>
-            {text.nav.openDataDir}
+          {page === "home" || page === "history" ? <InputStatsCard stats={historyState.stats} text={text} /> : null}
+          <button className="ghost-button" type="button" onClick={() => { void systemActions.openAppDir(); }}>
+            <span className="nav-button-label"><IconFolder size={17} aria-hidden="true" />{text.nav.openDataDir}</span>
           </button>
         </div>
       </aside>

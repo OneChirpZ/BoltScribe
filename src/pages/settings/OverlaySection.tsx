@@ -1,3 +1,4 @@
+import { IconWindow } from "@tabler/icons-react";
 import Field from "../../components/Field";
 import type { TextBundle } from "../../domain/i18n";
 import {
@@ -48,8 +49,8 @@ export default function OverlaySection({
   return (
     <div className="settings-section">
       <div className="section-title">
-        <h2>{text.settings.overlayAppearance}</h2>
-        <button className="secondary small" type="button" onClick={resetAppearance}>{text.settings.resetOverlay}</button>
+        <h2><IconWindow size={18} aria-hidden="true" />{text.settings.overlayAppearance}</h2>
+        <button className="secondary small compact-button" type="button" onClick={resetAppearance}>{text.settings.resetOverlay}</button>
       </div>
       <div className="overlay-control-row">
         <div className="overlay-control-pair">

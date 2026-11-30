@@ -121,10 +121,10 @@ export default function LearningSection({ config, onChange, onOpenModels, onOpen
         </div>
         <div className="learning-toolbar-actions">
           {!loading ? <span className="learning-count">{text.count(filtered.length)}</span> : null}
-          <button type="button" className="secondary small vocabulary-button" disabled={loading || mutating} onClick={() => { void refresh(); }}>
+          <button type="button" className="secondary small compact-button" disabled={loading || mutating} onClick={() => { void refresh(); }}>
             <IconRefresh size={15} aria-hidden="true" />{text.refresh}
           </button>
-          {onOpenLearning ? <button className="secondary small vocabulary-button" type="button" onClick={onOpenLearning}>
+          {onOpenLearning ? <button className="secondary small compact-button" type="button" onClick={onOpenLearning}>
             {text.activity}<IconArrowUpRight size={15} aria-hidden="true" />
           </button> : null}
         </div>
@@ -135,7 +135,7 @@ export default function LearningSection({ config, onChange, onOpenModels, onOpen
             <IconCpu size={17} aria-hidden="true" />
             <span>{text.modelTitle}</span>
             <strong>{service && model.model.trim() ? `${service.name} / ${model.model}` : modelText.unconfigured}</strong>
-            {onOpenModels ? <button className="secondary small vocabulary-button" type="button" onClick={onOpenModels}>{modelText.configure}</button> : null}
+            {onOpenModels ? <button className="secondary small compact-button" type="button" onClick={onOpenModels}>{modelText.configure}</button> : null}
           </div>
           <label className="learning-toggle" title={text.enabledHelp}>
             <span className="nav-toggle">
@@ -170,13 +170,13 @@ export default function LearningSection({ config, onChange, onOpenModels, onOpen
                 </div>
                 <div className="learning-entry-actions">
                   {Number.isFinite(date) ? <time className="learning-entry-date" dateTime={entry.created_at} title={`${text.created} ${dates.full.format(date)}`}>{dates.short.format(date)}</time> : null}
-                  {onOpenRecord && entry.record_id ? <button type="button" className="secondary small vocabulary-button" onClick={() => onOpenRecord(entry.record_id)}>
+                  {onOpenRecord && entry.record_id ? <button type="button" className="secondary small compact-button" onClick={() => onOpenRecord(entry.record_id)}>
                     <IconFileText size={15} aria-hidden="true" />{changeText.source}
                   </button> : null}
                   <label className="nav-toggle" title={entry.enabled ? text.enabledTerm : text.disabledTerm}>
                     <input type="checkbox" aria-label={`${text.enabledTerm} ${label}`} checked={entry.enabled} disabled={mutating} onChange={() => { void mutate(entry, false); }} />
                   </label>
-                  <button type="button" className="vocabulary-icon-button vocabulary-delete" aria-label={`${text.remove} ${label}`} title={text.remove}
+                  <button type="button" className="quiet-icon-button vocabulary-delete" aria-label={`${text.remove} ${label}`} title={text.remove}
                     disabled={mutating} onClick={() => { void mutate(entry, true); }}><IconTrash size={16} aria-hidden="true" /></button>
                 </div>
               </li>

@@ -50,7 +50,7 @@ export default function VadProtectionSection({
     noise_window_ms: savedVad?.noise_window_ms ?? defaultVadNoiseWindowMs,
     initial_silence_timeout_secs: savedVad?.initial_silence_timeout_secs ?? defaultVadInitialSilenceTimeoutSecs,
   };
-  const vadTest = useVadTest(vadTestStatus, onStopVadTest, text);
+  const vadTest = useVadTest(vadTestStatus, onStartVadTest, onStopVadTest, text);
 
   function updateVad(patch: Partial<VoiceActivityDetectionConfig>) {
     onChange({
@@ -80,7 +80,7 @@ export default function VadProtectionSection({
           <span className="beta-badge">{text.settings.vadBetaBadge}</span>
           <HelpTip content={text.settings.vadHelp} />
         </div>
-        <label className="toggle-row vad-enabled-toggle">
+        <label className="toggle-row settings-compact-toggle vad-enabled-toggle">
           <input
             type="checkbox"
             checked={vad.enabled}
@@ -164,9 +164,9 @@ export default function VadProtectionSection({
         </div>
         <div className="vad-test-actions">
           {!vadTest.running ? (
-            <button className="secondary small" type="button" onClick={onStartVadTest}>{text.settings.vadTest}</button>
+            <button className="secondary small" type="button" onClick={vadTest.start}>{text.settings.vadTest}</button>
           ) : (
-            <button className="secondary small" type="button" onClick={onStopVadTest}>{text.settings.vadStopTest}</button>
+            <button className="secondary small" type="button" onClick={vadTest.stop}>{text.settings.vadStopTest}</button>
           )}
           <HelpTip content={text.settings.vadTestHelp} />
         </div>

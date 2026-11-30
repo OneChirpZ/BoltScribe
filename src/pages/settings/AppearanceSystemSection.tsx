@@ -73,7 +73,7 @@ export default function AppearanceSystemSection({
           <h2>{text.settings.system}</h2>
         </div>
         <div className="settings-toggle-stack">
-          <label className="toggle-row">
+          <label className="toggle-row settings-compact-toggle">
             <input
               type="checkbox"
               checked={config.system.launch_at_login}
@@ -85,7 +85,7 @@ export default function AppearanceSystemSection({
             <span>{text.settings.launchAtLogin}</span>
           </label>
           {supportsDockVisibilityControl() ? (
-            <label className="toggle-row">
+            <label className="toggle-row settings-compact-toggle">
               <input
                 type="checkbox"
                 checked={config.system.hide_dock_icon ?? false}
@@ -98,7 +98,7 @@ export default function AppearanceSystemSection({
             </label>
           ) : null}
           {supportsMenuBarVisibilityControl() ? (
-            <label className="toggle-row">
+            <label className="toggle-row settings-compact-toggle">
               <input
                 type="checkbox"
                 checked={config.system.show_menu_bar_icon ?? true}

@@ -137,12 +137,12 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
   return (
     <section className="panel learning-activity-page">
       <header className="learning-activity-header">
-        <div className="vocabulary-page-title">
-          <span className="vocabulary-title-icon"><IconSparkles size={22} aria-hidden="true" /></span>
+        <div className="page-heading">
+          <span className="page-heading-icon"><IconSparkles size={22} aria-hidden="true" /></span>
           <h1>{text.title}</h1>
         </div>
         <div className="learning-toolbar-actions">
-          <button ref={helpButton} type="button" className="secondary small vocabulary-button" aria-haspopup="dialog"
+          <button ref={helpButton} type="button" className="secondary small compact-button" aria-haspopup="dialog"
             aria-controls="learning-help-dialog" onClick={() => helpDialog.current?.showModal()}>
             <IconInfoCircle size={16} aria-hidden="true" />{text.help}
           </button>
@@ -168,7 +168,7 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
       {recordId ? (
         <div className="learning-record-filter">
           <span><IconFilter size={16} aria-hidden="true" />{text.filtered}</span>
-          {onClearRecordFilter ? <button type="button" className="secondary small vocabulary-button" onClick={onClearRecordFilter}>{text.allRecords}</button> : null}
+          {onClearRecordFilter ? <button type="button" className="secondary small compact-button" onClick={onClearRecordFilter}>{text.allRecords}</button> : null}
         </div>
       ) : null}
       {error ? <p className="learning-error" role="alert">{error}</p> : null}
@@ -188,7 +188,7 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
               <h2>{text.model}</h2>
               <strong>{service && savedLearning.llm.model.trim() ? `${service.name} / ${savedLearning.llm.model}` : text.unconfigured}</strong>
             </div>
-            <button type="button" className="secondary small vocabulary-button" onClick={onOpenModels}>
+            <button type="button" className="secondary small compact-button" onClick={onOpenModels}>
               {text.configure}<IconArrowUpRight size={15} aria-hidden="true" />
             </button>
           </div>
@@ -211,7 +211,7 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
             </ul>
             {orderedChanges.length > changeLimit ? (
               <footer className="learning-list-footer">
-                <button className="secondary small vocabulary-button" type="button" onClick={() => setChangeLimit(changeLimit + changePageSize)}>{changeText.more}</button>
+                <button className="secondary small compact-button" type="button" onClick={() => setChangeLimit(changeLimit + changePageSize)}>{changeText.more}</button>
               </footer>
             ) : null}
           </section>
@@ -219,7 +219,7 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
         <section className="learning-list-panel" aria-labelledby="learning-history-title">
           <header className="learning-list-heading">
             <h2 id="learning-history-title"><IconHistory size={19} aria-hidden="true" />{text.history}</h2>
-            <button className="secondary small vocabulary-button" type="button" disabled={loading} onClick={() => { setLoading(true); void refresh(); }}>
+            <button className="secondary small compact-button" type="button" disabled={loading} onClick={() => { setLoading(true); void refresh(); }}>
               <IconRefresh size={15} aria-hidden="true" />{text.refresh}
             </button>
           </header>
@@ -227,9 +227,9 @@ export default function LearningActivityPage({ config, savedConfig = config, onC
             {activity.history.map((item) => <ActivityRow key={item.id} item={item} language={language} now={now} sourceRecordId={recordId} onOpenRecord={onOpenRecord} />)}
           </ul> : <p className="learning-empty">{loading ? text.loading : text.empty}</p>}
           {pageIndex > 0 || activity.has_more ? <div className="learning-list-footer learning-pagination">
-            <button type="button" className="secondary small vocabulary-button" disabled={loading || pageIndex === 0} onClick={() => changePage(pageIndex - 1)}>{text.previous}</button>
+            <button type="button" className="secondary small compact-button" disabled={loading || pageIndex === 0} onClick={() => changePage(pageIndex - 1)}>{text.previous}</button>
             <span>{text.page(pageIndex + 1)}</span>
-            <button type="button" className="secondary small vocabulary-button" disabled={loading || !activity.has_more} onClick={() => changePage(pageIndex + 1)}>{text.next}</button>
+            <button type="button" className="secondary small compact-button" disabled={loading || !activity.has_more} onClick={() => changePage(pageIndex + 1)}>{text.next}</button>
           </div> : null}
         </section>
       </div>
@@ -260,15 +260,15 @@ function ChangeRow({ change, language, sourceRecordId, resolving, onResolve, onO
         <time dateTime={change.created_at}>{new Date(change.created_at).toLocaleString(language)}</time>
         <div className="learning-change-actions">
           {change.status === "pending" ? <>
-            <button className="secondary small vocabulary-button learning-approve" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "approve"); }}>
+            <button className="secondary small compact-button learning-approve" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "approve"); }}>
               <IconCheck size={15} aria-hidden="true" />{text.approve}
             </button>
-            <button className="secondary small vocabulary-button" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "dismiss"); }}>{text.dismiss}</button>
+            <button className="secondary small compact-button" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "dismiss"); }}>{text.dismiss}</button>
           </> : null}
           {change.status === "applied" && !inactive ? (
-            <button className="secondary small vocabulary-button" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "undo"); }}>{text.undo}</button>
+            <button className="secondary small compact-button" type="button" disabled={resolving} onClick={() => { void onResolve(change.id, "undo"); }}>{text.undo}</button>
           ) : null}
-          <button className="secondary small vocabulary-button" type="button" onClick={() => {
+          <button className="secondary small compact-button" type="button" onClick={() => {
             onOpenRecord(sourceRecordId ?? change.record_id, change.activity_id ?? undefined);
           }}><IconFileText size={15} aria-hidden="true" />{text.source}</button>
         </div>
@@ -306,7 +306,7 @@ function ActivityRow({ item, language, now, sourceRecordId, onOpenRecord }: { it
         {item.finished_at ? <div className="learning-activity-finished"><dt>{text.finished}</dt><dd><time dateTime={item.finished_at}>{new Date(item.finished_at).toLocaleString(language)}</time></dd></div> : null}
         {item.model ? <div className="learning-activity-model"><dt>{text.model}</dt><dd>{[item.service_id, item.model].filter(Boolean).join(" / ")}</dd></div> : null}
       </dl>
-      <button type="button" className="vocabulary-quiet-button learning-activity-action" onClick={() => onOpenRecord(detailRecordId, item.id)}
+      <button type="button" className="compact-quiet-button learning-activity-action" onClick={() => onOpenRecord(detailRecordId, item.id)}
         aria-label={`${text.details} · ${startedAt}`}>{text.details}<IconChevronRight size={15} aria-hidden="true" /></button>
     </li>
   );

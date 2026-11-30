@@ -1,3 +1,4 @@
+import { IconRefresh, IconWaveSine } from "@tabler/icons-react";
 import { supportsAudioServiceRestart } from "../../domain/platform";
 import InputVadSection from "./InputVadSection";
 import OutputDuckingSection from "./OutputDuckingSection";
@@ -36,50 +37,37 @@ export default function AudioSection(props: AudioSectionProps) {
   }
 
   return (
-    <div className="settings-section">
-      <div className="section-title">
-        <h2>{text.settings.audio}</h2>
-        <div className="section-actions">
-          {supportsAudioServiceRestart() ? (
-            <button
-              className="secondary small"
-              type="button"
-              disabled={
-                !canRestartAudioService
-                || audioServiceRestarting
-                || audioDevicesRefreshing
-                || vadTestStatus.mode !== "idle"
-              }
-              title={text.settings.audioRestartServiceHelp}
-              onClick={confirmAudioServiceRestart}
+    <>
+      <InputVadSection
+        config={props.config}
+        audioDevices={props.audioDevices}
+        onChange={props.onChange}
+        text={text}
+        actions={(
+          <div className="section-actions">
+            {supportsAudioServiceRestart() ? (
+              <button
+                className="secondary small compact-button"
+                type="button"
+                disabled={!canRestartAudioService || audioServiceRestarting || audioDevicesRefreshing || vadTestStatus.mode !== "idle"}
+                title={text.settings.audioRestartServiceHelp}
+                onClick={confirmAudioServiceRestart}
+              >
+                <IconWaveSine size={15} aria-hidden="true" />
+                {audioServiceRestarting ? text.settings.audioRestartingService : text.settings.audioRestartService}
+              </button>
+            ) : null}
+            <button className="secondary small compact-button" type="button"
+              disabled={audioDevicesRefreshing || audioServiceRestarting || vadTestStatus.mode !== "idle"}
+              onClick={onRefreshAudioDevices}
             >
-              {audioServiceRestarting ? text.settings.audioRestartingService : text.settings.audioRestartService}
+              <IconRefresh size={15} aria-hidden="true" />
+              {audioDevicesRefreshing ? text.settings.audioRefreshingDevices : text.settings.audioRefreshDevices}
             </button>
-          ) : null}
-          <button
-            className="secondary small"
-            type="button"
-            disabled={audioDevicesRefreshing || audioServiceRestarting || vadTestStatus.mode !== "idle"}
-            onClick={onRefreshAudioDevices}
-          >
-            {audioDevicesRefreshing ? text.settings.audioRefreshingDevices : text.settings.audioRefreshDevices}
-          </button>
-        </div>
-      </div>
-      <div className="audio-settings-stack">
-        <InputVadSection
-          config={props.config}
-          audioDevices={props.audioDevices}
-          onChange={props.onChange}
-          text={text}
-        />
-        <OutputDuckingSection
-          config={props.config}
-          audioOutputDevices={props.audioOutputDevices}
-          onChange={props.onChange}
-          text={text}
-        />
-      </div>
-    </div>
+          </div>
+        )}
+      />
+      <OutputDuckingSection config={props.config} audioOutputDevices={props.audioOutputDevices} onChange={props.onChange} text={text} />
+    </>
   );
 }

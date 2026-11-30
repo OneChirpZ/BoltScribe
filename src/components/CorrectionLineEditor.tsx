@@ -262,7 +262,7 @@ function DictionaryItems({
             }}
           />
         </label>
-        <button className="primary small vocabulary-button" type="submit"><IconPlus size={16} aria-hidden="true" />{text.correction.addTerm}</button>
+        <button className="primary small compact-button" type="submit"><IconPlus size={16} aria-hidden="true" />{text.correction.addTerm}</button>
         {addError ? <span className="field-error">{addError}</span> : null}
       </form>
       <section className="dictionary-term-section">
@@ -371,7 +371,7 @@ function DictionaryRow({
       <span className="dictionary-chip-text" title={line.term}>{line.term}</span>
       {duplicate ? <span className="visually-hidden" id={duplicateDescriptionId}>{text.correction.duplicateTerm}</span> : null}
       <button
-        className="vocabulary-icon-button dictionary-term-toggle"
+        className="quiet-icon-button dictionary-term-toggle"
         type="button"
         onClick={onToggle}
         aria-label={toggleLabel}
@@ -380,7 +380,7 @@ function DictionaryRow({
         <ToggleIcon size={15} aria-hidden="true" />
       </button>
       <button
-        className="vocabulary-icon-button vocabulary-delete"
+        className="quiet-icon-button vocabulary-delete"
         type="button"
         onClick={onDelete}
         aria-label={deleteLabel}
@@ -449,7 +449,7 @@ function RuleItems({
           <span className="field-label">{text.correction.noteLabel}</span>
           <input value={note} placeholder={text.correction.notePlaceholder} onChange={(event) => setNote(event.target.value)} />
         </label>
-        <button className="primary small vocabulary-button" type="submit"><IconPlus size={16} aria-hidden="true" />{text.correction.addRule}</button>
+        <button className="primary small compact-button" type="submit"><IconPlus size={16} aria-hidden="true" />{text.correction.addRule}</button>
         {addError ? <span className="field-error">{addError}</span> : null}
       </form>
       {unparsedRules.length > 0 ? (
@@ -556,7 +556,7 @@ function RuleRow({
           }}
         />
       </label>
-      <button className="vocabulary-icon-button vocabulary-delete" type="button" onClick={onDelete} aria-label={deleteLabel} title={deleteLabel}>
+      <button className="quiet-icon-button vocabulary-delete" type="button" onClick={onDelete} aria-label={deleteLabel} title={deleteLabel}>
         <IconTrash size={16} aria-hidden="true" />
       </button>
       {!source.trim() ? <span className="structured-row-error">{text.correction.sourceRequired}</span> : null}

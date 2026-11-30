@@ -1,4 +1,13 @@
+import { IconCpu, IconHistory, IconHome2, IconSettings, IconTextSpellcheck, type TablerIcon } from "@tabler/icons-react";
 import type { Page } from "../domain/navigation";
+
+const icons: Record<Page, TablerIcon> = {
+  home: IconHome2,
+  history: IconHistory,
+  models: IconCpu,
+  correction: IconTextSpellcheck,
+  settings: IconSettings,
+};
 
 export default function NavButton({
   current,
@@ -13,6 +22,7 @@ export default function NavButton({
   onClick: (page: Page) => void;
   ariaExpanded?: boolean;
 }) {
+  const Icon = icons[page];
   return (
     <button
       className={current === page ? "nav-button active" : "nav-button"}
@@ -21,7 +31,7 @@ export default function NavButton({
       aria-expanded={ariaExpanded}
       onClick={() => onClick(page)}
     >
-      {label}
+      <span className="nav-button-label"><Icon size={17} aria-hidden="true" />{label}</span>
     </button>
   );
 }

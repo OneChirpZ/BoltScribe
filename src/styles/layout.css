@@ -14,7 +14,7 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-height: 0;
   overflow: hidden;
   padding: 24px 18px 20px;
@@ -95,7 +95,7 @@
   display: grid;
   align-content: start;
   flex: 1 1 auto;
-  gap: 8px;
+  gap: 5px;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -197,10 +197,10 @@
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
-  min-height: 30px;
+  min-height: 28px;
   border: 0;
   border-radius: 7px;
-  padding: 6px 9px;
+  padding: 5px 8px;
   color: var(--muted);
   background: transparent;
   text-align: left;
@@ -239,7 +239,7 @@
 
 .sidebar-footer {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   margin-top: auto;
 }
 
@@ -247,22 +247,27 @@
   margin-top: 0;
 }
 
-.sidebar.correction-active .input-stats-card {
-  display: none;
-}
-
 .nav-button,
 .ghost-button {
   width: 100%;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  padding: 11px 12px;
+  padding: 8px 11px;
   color: var(--text-soft);
   background: transparent;
   text-align: left;
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
+
+.nav-button-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-button-label svg { flex: none; color: var(--muted); }
+.nav-button.active .nav-button-label svg { color: var(--amber); }
 
 .nav-button:hover {
   color: var(--text);

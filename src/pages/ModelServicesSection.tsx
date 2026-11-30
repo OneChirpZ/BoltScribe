@@ -1,3 +1,4 @@
+import { IconChevronUp, IconEye, IconEyeOff, IconPencil, IconPlus, IconRefresh, IconServer } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import Field from "../components/Field";
 import { modelManagerText, removeModelService } from "../domain/modelServices";
@@ -57,15 +58,56 @@ export default function ModelServicesSection({ config, onChange, catalogs }: {
     setShowKey(false);
   }
 
+  const connectionEditor = service && editingId === service.id ? <div className="form-grid model-service-grid" role="group" aria-label={`${service.name} · ${text.connectionSettings}`}>
+      <Field label={text.serviceName}>
+        <input value={service.name} onChange={(event) => update({ name: event.target.value })} />
+      </Field>
+      <Field label={text.provider}>
+        <select value={service.provider} onChange={(event) => {
+          const provider = event.target.value as keyof typeof providerPresets;
+          const preset = providerPresets[provider];
+          setShowKey(false);
+          update({ provider, endpoint: preset.endpoint, api_format: preset.api_format, api_key: "" });
+        }}>
+          {Object.entries(providerPresets).map(([key, preset]) => <option key={key} value={key}>{preset.label}</option>)}
+        </select>
+      </Field>
+      <Field label={text.format}>
+        <select value={service.api_format} onChange={(event) => update({ api_format: event.target.value })}>
+          <option value="responses">Responses</option><option value="chat_completions">Chat Completions</option>
+        </select>
+      </Field>
+      <Field label={text.endpoint} className="model-service-endpoint">
+        <input value={service.endpoint} spellCheck={false} autoComplete="off" onChange={(event) => update({ endpoint: event.target.value })} />
+      </Field>
+      <Field label={text.apiKey} group>
+        <div className="secret-field">
+          <input aria-label={text.apiKey} type={showKey ? "text" : "password"} value={service.api_key} autoComplete="new-password" onChange={(event) => update({ api_key: event.target.value })} />
+          <button className="icon-button secret-toggle" type="button" onClick={() => setShowKey((shown) => !shown)}
+            aria-label={showKey ? text.hideKey : text.showKey} title={showKey ? text.hideKey : text.showKey}>
+            {showKey ? <IconEyeOff size={19} aria-hidden="true" /> : <IconEye size={19} aria-hidden="true" />}
+          </button>
+        </div>
+      </Field>
+      {!automaticCatalog(service) ? <Field label={text.catalog} className="field-wide">
+        <textarea rows={3} value={service.models.join("\n")} spellCheck={false} onChange={(event) => update({ models: event.target.value.split("\n") })} />
+      </Field> : null}
+      <div className="field-wide model-service-destructive">
+        <button type="button" className="secondary small compact-button" onClick={remove}>{text.remove}</button>
+      </div>
+    </div> : null;
+
   return (
     <section className="settings-section model-services-section" aria-label={text.services}>
       <div className="section-title">
-        <h2>{text.services}</h2>
+        <h2><IconServer size={17} aria-hidden="true" />{text.services}</h2>
         <div className="section-actions">
           {!services.some((item) => item.provider === "openai") ? (
-            <button className="secondary small" type="button" onClick={() => add("openai")}>{text.addOpenAI}</button>
+            <button className="secondary small compact-button" type="button" onClick={() => add("openai")}>{text.addOpenAI}</button>
           ) : null}
-          <button className="secondary small" type="button" onClick={() => add("custom")}>{text.add}</button>
+          <button className="secondary small compact-button" type="button" onClick={() => add("custom")}>
+            <IconPlus size={15} aria-hidden="true" />{text.add}
+          </button>
         </div>
       </div>
       {services.length ? <div className="model-service-list">
@@ -86,58 +128,25 @@ export default function ModelServicesSection({ config, onChange, catalogs }: {
               </button>
               <span className="model-service-count">{count}</span>
               <div className="model-service-actions">
-                {automaticCatalog(item) ? <button type="button" className="secondary small" disabled={!catalogs.canFetch(item) || catalog?.loading}
-                  onClick={() => catalogs.refresh(item)}>{text.refreshModels}</button> : null}
-                <button type="button" className="secondary small" aria-expanded={editingId === item.id} onClick={() => {
+                {automaticCatalog(item) ? <button type="button" className="secondary small compact-button" disabled={!catalogs.canFetch(item) || catalog?.loading}
+                  onClick={() => catalogs.refresh(item)}><IconRefresh size={15} aria-hidden="true" />{text.refreshModels}</button> : null}
+                <button type="button" className="secondary small compact-button" aria-expanded={editingId === item.id} onClick={() => {
                   if (editingId !== item.id) edit(item.id);
                   else {
                     setEditingId(null);
                     setShowKey(false);
                   }
-                }}>{editingId === item.id ? text.closeSettings : text.editSettings}</button>
+                }}>
+                  {editingId === item.id ? <IconChevronUp size={15} aria-hidden="true" /> : <IconPencil size={15} aria-hidden="true" />}
+                  {editingId === item.id ? text.closeSettings : text.editSettings}
+                </button>
               </div>
               {catalog?.error ? <span className="model-service-error" role="status">{text.fetchError} · {catalog.error}</span> : null}
+              {editingId === item.id ? connectionEditor : null}
             </div>
           );
         })}
       </div> : <p className="settings-help-text">{text.empty}</p>}
-      {service && editingId === service.id ? <div className="form-grid model-service-grid" role="group" aria-label={`${service.name} · ${text.connectionSettings}`}>
-        <Field label={text.serviceName}>
-          <input value={service.name} onChange={(event) => update({ name: event.target.value })} />
-        </Field>
-        <Field label={text.provider}>
-          <select value={service.provider} onChange={(event) => {
-            const provider = event.target.value as keyof typeof providerPresets;
-            const preset = providerPresets[provider];
-            setShowKey(false);
-            update({ provider, endpoint: preset.endpoint, api_format: preset.api_format, api_key: "" });
-          }}>
-            {Object.entries(providerPresets).map(([key, preset]) => <option key={key} value={key}>{preset.label}</option>)}
-          </select>
-        </Field>
-        <Field label={text.format}>
-          <select value={service.api_format} onChange={(event) => update({ api_format: event.target.value })}>
-            <option value="responses">Responses</option><option value="chat_completions">Chat Completions</option>
-          </select>
-        </Field>
-        <Field label={text.endpoint} className="model-service-endpoint">
-          <input value={service.endpoint} spellCheck={false} autoComplete="off" onChange={(event) => update({ endpoint: event.target.value })} />
-        </Field>
-        <Field label={text.apiKey} group>
-          <div className="secret-field">
-            <input aria-label={text.apiKey} type={showKey ? "text" : "password"} value={service.api_key} autoComplete="new-password" onChange={(event) => update({ api_key: event.target.value })} />
-            <button className="secondary small" type="button" onClick={() => setShowKey((shown) => !shown)}>
-              {config.ui.app_language === "en-US" ? (showKey ? "Hide" : "Show") : (showKey ? "隐藏" : "显示")}
-            </button>
-          </div>
-        </Field>
-        {!automaticCatalog(service) ? <Field label={text.catalog} className="field-wide">
-          <textarea rows={3} value={service.models.join("\n")} spellCheck={false} onChange={(event) => update({ models: event.target.value.split("\n") })} />
-        </Field> : null}
-        <div className="field-wide model-service-destructive">
-          <button type="button" className="secondary small" onClick={remove}>{text.remove}</button>
-        </div>
-      </div> : null}
     </section>
   );
 }

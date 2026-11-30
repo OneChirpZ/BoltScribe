@@ -56,6 +56,7 @@ const chinese = {
   realtime: "实时纠错", learning: "自学习", model: "模型", choose: "请选择服务",
   thinking: "启用思考", effort: "思考强度", timeout: "超时（秒）", maxTokens: "最大输出 Token",
   advanced: "模型参数", configure: "管理模型", unconfigured: "尚未配置",
+  showKey: "显示 API Key", hideKey: "隐藏 API Key",
 };
 
 const english: typeof chinese = {
@@ -71,4 +72,5 @@ const english: typeof chinese = {
   realtime: "Realtime correction", learning: "Self-learning", model: "Model", choose: "Select a service",
   thinking: "Enable thinking", effort: "Reasoning effort", timeout: "Timeout (seconds)", maxTokens: "Maximum output tokens",
   advanced: "Model parameters", configure: "Manage models", unconfigured: "Not configured",
+  showKey: "Show API key", hideKey: "Hide API key",
 };

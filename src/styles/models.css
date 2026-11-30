@@ -2,11 +2,6 @@
 .models-page .field-long {
   max-width: none;
 }
-.race-settings-stack {
-  display: grid;
-  gap: 16px;
-}
-
 .race-model-list {
   display: flex;
   flex-wrap: wrap;
@@ -17,45 +12,51 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 32px;
   max-width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 8px 10px;
+  padding: 5px 8px;
   color: var(--text-soft);
   background: var(--surface-input);
 }
 
-.race-model-option:has(input:checked) {
-  border-color: rgba(245, 184, 75, 0.42);
-  background: rgba(245, 184, 75, 0.07);
-}
+.race-model-option:has(input:checked) { border-color: rgba(var(--amber-rgb), 0.48); background: var(--amber-soft); }
 
 .race-model-option input {
+  flex: none;
   width: auto;
 }
+
+.race-model-option span { min-width: 0; overflow-wrap: anywhere; }
 
 .race-model-option:has(input:disabled) {
   opacity: 0.58;
 }
 
-.models-page .settings-section { gap: 12px; padding: 14px; }
-.model-service-list { display: grid; gap: 4px; }
+.models-page .settings-section { gap: 12px; }
+.models-page .section-title h2 > svg { flex: none; color: var(--muted); }
+.model-race-section .inline-toggle { min-height: 32px; padding: 5px 8px; font-size: 13px; }
+.model-service-list { display: grid; border: 1px solid var(--line); border-radius: 8px; }
 .model-service-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 12px;
-  border-radius: var(--radius);
-  padding: 5px 8px;
+  min-width: 0;
+  padding: 6px 9px;
 }
+.model-service-row + .model-service-row { border-top: 1px solid var(--line); }
+.model-service-row:first-child { border-radius: 7px 7px 0 0; }
+.model-service-row:last-child { border-radius: 0 0 7px 7px; }
+.model-service-row:only-child { border-radius: 7px; }
 .model-service-row.selected { background: var(--fill-soft); }
 .model-service-select {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex: 0 1 auto;
-  min-width: 8rem;
+  flex: 1 1 10rem;
+  min-width: 0;
   max-width: 100%;
   border: 0;
   padding: 4px 0;
@@ -63,6 +64,7 @@
   background: transparent;
   text-align: start;
   font-weight: 650;
+  cursor: pointer;
 }
 .model-service-select span { overflow-wrap: anywhere; }
 .model-service-select::before {
@@ -74,15 +76,15 @@
 }
 .model-service-select[aria-pressed="true"]::before { border-color: var(--amber); background: var(--amber); }
 .model-service-count, .model-service-error { color: var(--muted); font-size: 12px; }
-.model-service-count { min-width: 5.5em; font-variant-numeric: tabular-nums; }
+.model-service-count { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .model-service-error { flex-basis: 100%; overflow-wrap: anywhere; }
 .model-service-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.model-service-actions button.small { min-height: 28px; padding: 3px 9px; }
 .models-page .model-service-grid {
+  flex: 1 0 100%;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   border-top: 1px solid var(--line);
-  padding-top: 14px;
+  padding: 11px 0 4px;
 }
 .model-service-endpoint { grid-column: span 2; }
 .model-service-destructive { display: flex; justify-content: flex-end; }
@@ -93,11 +95,34 @@
   gap: 14px;
 }
 .model-task-card .model-primary-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.model-task-parameters > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.model-task-parameters { margin: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+.model-task-parameters > summary { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; list-style: none; }
+.model-task-parameters > summary::-webkit-details-marker { display: none; }
+.model-task-parameters[open] > summary svg { transform: rotate(180deg); }
 .model-task-parameters[open] > summary { margin-bottom: 12px; }
 .model-task-parameters .compact-number-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); }
 .model-task-parameters .compact-control-row { gap: 8px; }
-@container settings-card (min-width: 480px) {
+.models-page .model-asr-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+
+.models-page .field { min-width: 0; gap: 6px; }
+.models-page .field > input:not([type="checkbox"]),
+.models-page .field select,
+.models-page .secret-field input { min-height: 36px; padding-block: 7px; font-size: 13px; }
+.models-page select { background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; }
+.models-page .secret-field { grid-template-columns: minmax(0, 1fr) 36px; gap: 5px; }
+.models-page .secret-toggle { width: 36px; height: 36px; }
+.model-asr-auth .segmented-control button { min-height: 29px; padding: 4px 8px; font-size: 12px; }
+.model-asr-auth .segmented-control button.active {
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: var(--fill-strong);
+  box-shadow: none;
+}
+
+@container settings-card (min-width: 300px) {
   .model-task-card .model-primary-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 @container settings-card (max-width: 560px) {
@@ -106,7 +131,6 @@
 }
 @container settings-card (max-width: 360px) {
   .models-page .model-service-grid { grid-template-columns: minmax(0, 1fr); }
-  .model-service-select { min-width: 0; }
 }
 @container content (max-width: 760px) {
   .model-task-grid { grid-template-columns: minmax(0, 1fr); }

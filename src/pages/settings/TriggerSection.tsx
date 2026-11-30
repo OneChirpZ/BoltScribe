@@ -1,3 +1,4 @@
+import { IconKeyboard } from "@tabler/icons-react";
 import Field from "../../components/Field";
 import HelpTip from "../../components/HelpTip";
 import ShortcutPicker from "../../components/ShortcutPicker";
@@ -49,7 +50,7 @@ export default function TriggerSection({
   return (
     <div className="settings-section">
       <div className="section-title">
-        <h2>{text.settings.inputTriggers}</h2>
+        <h2><IconKeyboard size={18} aria-hidden="true" />{text.settings.inputTriggers}</h2>
       </div>
       <div className="shortcut-grid">
         <ShortcutPicker
@@ -72,7 +73,7 @@ export default function TriggerSection({
       {supportsTraySingleClickRecording() ? (
         <div className="trigger-options">
           <div className="toggle-with-help">
-            <label className="toggle-row">
+            <label className="toggle-row settings-compact-toggle">
               <input
                 type="checkbox"
                 checked={config.system.tray_left_click_recording_enabled ?? true}
@@ -92,7 +93,7 @@ export default function TriggerSection({
       ) : null}
       {supportsFnLongPressTrigger() ? (
         <div className="trigger-options">
-          <label className="toggle-row">
+          <label className="toggle-row settings-compact-toggle">
             <input
               type="checkbox"
               checked={config.system.fn_long_press_enabled ?? false}
@@ -100,7 +101,7 @@ export default function TriggerSection({
             />
             {text.settings.fnLongPressTrigger}
           </label>
-          <div className="fn-trigger-details">
+          {config.system.fn_long_press_enabled ? <div className="fn-trigger-details">
             <Field label={text.settings.fnLongPressDuration} className="field-compact">
               <div className="number-with-unit">
                 <input
@@ -109,36 +110,29 @@ export default function TriggerSection({
                   max={maxFnLongPressDurationMs}
                   step="50"
                   value={config.system.fn_long_press_duration_ms ?? 200}
-                  disabled={!config.system.fn_long_press_enabled}
                   onChange={(event) => updateFnLongPressDuration(event.target.value)}
                 />
                 <span>{text.common.milliseconds}</span>
               </div>
             </Field>
-            {config.system.fn_long_press_enabled ? (
-              <div className="trigger-permission-row">
-                <span>
-                  {text.permission.inputMonitoring}：
-                  <strong className={inputMonitoringGranted ? "permission-ok" : "permission-missing"}>
-                    {inputMonitoringPermissionLabel(inputMonitoringPermission, inputMonitoringGranted, text)}
-                  </strong>
-                </span>
-                <div>
-                  <button className="secondary small" type="button" onClick={onRefreshInputMonitoring}>
-                    {text.permission.recheck}
-                  </button>
-                  <button
-                    className="secondary small"
-                    type="button"
-                    onClick={onRequestInputMonitoring}
-                    disabled={inputMonitoringPermission === "checking"}
-                  >
-                    {inputMonitoringPermission === "checking" ? text.common.checking : text.permission.requestInputMonitoring}
-                  </button>
-                </div>
+            <div className="trigger-permission-row">
+              <span>
+                {text.permission.inputMonitoring}{" "}
+                <strong className={inputMonitoringGranted ? "permission-ok" : "permission-missing"}>
+                  {inputMonitoringPermissionLabel(inputMonitoringPermission, inputMonitoringGranted, text)}
+                </strong>
+              </span>
+              <div>
+                <button className="secondary small compact-button" type="button" onClick={onRefreshInputMonitoring}>
+                  {text.permission.recheck}
+                </button>
+                <button className="secondary small compact-button" type="button" onClick={onRequestInputMonitoring}
+                  disabled={inputMonitoringPermission === "checking"}>
+                  {inputMonitoringPermission === "checking" ? text.common.checking : text.permission.requestInputMonitoring}
+                </button>
               </div>
-            ) : null}
-          </div>
+            </div>
+          </div> : null}
         </div>
       ) : null}
     </div>

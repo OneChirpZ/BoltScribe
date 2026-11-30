@@ -1,3 +1,4 @@
+import { IconFolder, IconFolderOpen } from "@tabler/icons-react";
 import type { DataDirInfo } from "../../types";
 import type { TextBundle } from "../../domain/i18n";
 
@@ -19,38 +20,34 @@ export default function DataDirectorySection({
   text: TextBundle;
 }) {
   return (
-    <div className="data-dir-panel">
+    <section className="settings-section data-dir-panel">
       <div className="data-dir-heading">
         <div>
-          <strong>{text.settings.dataDirectory}</strong>
+          <h2><IconFolder size={17} aria-hidden="true" />{text.settings.dataDirectory}</h2>
           <span>{text.settings.dataDirHelp}</span>
         </div>
         <span className="status-chip">
           {dataDir ? (dataDir.is_default ? text.settings.defaultDataDir : text.settings.customDataDir) : text.common.checking}
         </span>
       </div>
-      <div className="data-dir-path" title={dataDir?.path ?? ""}>
-        {dataDir?.path ?? text.common.checking}
-      </div>
-      <div className="section-actions data-dir-actions">
-        <button className="secondary small" type="button" disabled={!canSave} onClick={onOpenDataDir}>
-          {text.nav.openDataDir}
-        </button>
-        <button className="secondary small" type="button" disabled={!canChangeDataDir} onClick={onChooseDataDir}>
-          {text.settings.changeDataDir}
-        </button>
-        <button
-          className="secondary small"
-          type="button"
-          disabled={!canChangeDataDir || !dataDir || dataDir.is_default}
-          onClick={onResetDataDir}
-        >
-          {text.settings.resetDataDir}
-        </button>
+      <div className="data-dir-access">
+        <div className="data-dir-path" title={dataDir?.path ?? ""}>{dataDir?.path ?? text.common.checking}</div>
+        <div className="section-actions data-dir-actions">
+          <button className="secondary small compact-button" type="button" disabled={!canSave} onClick={onOpenDataDir}>
+            <IconFolderOpen size={15} aria-hidden="true" />{text.nav.openDataDir}
+          </button>
+          <button className="secondary small compact-button" type="button" disabled={!canChangeDataDir} onClick={onChooseDataDir}>
+            {text.settings.changeDataDir}
+          </button>
+          <button className="secondary small compact-button" type="button" onClick={onResetDataDir}
+            disabled={!canChangeDataDir || !dataDir || dataDir.is_default}>
+            {text.settings.resetDataDir}
+          </button>
+        </div>
       </div>
       {canSave && !canChangeDataDir
         ? <p className="settings-help-text warning">{text.settings.dataDirBusy}</p>
         : null}
-    </div>
+    </section>
   );
 }

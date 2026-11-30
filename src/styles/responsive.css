@@ -1,14 +1,3 @@
-@media (max-width: 1180px) {
-  .history-item-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .history-actions {
-    justify-content: flex-start;
-  }
-}
-
 @media (max-width: 980px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -60,6 +49,8 @@
   .sidebar-nav .nav-button:hover {
     transform: translateY(-1px);
   }
+
+  .nav-button-label { gap: 5px; }
 
   .correction-nav-primary {
     grid-column: 4;
@@ -119,59 +110,29 @@
     flex-direction: column;
   }
 
-  .hero-status-row,
-  .history-item-header,
-  .history-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .status-visual {
-    width: 100%;
-  }
-
-  .permission-banner .permission-actions,
-  .history-header-actions,
-  .history-pagination,
-  .history-actions {
+  .permission-banner .permission-actions {
     justify-content: stretch;
   }
 
   .form-grid,
   .variable-entry,
   .dictionary-entry,
-  .template-grid,
-  .permission-guide-grid {
+  .template-grid {
     grid-template-columns: 1fr;
   }
 
-  .correction-subpage-header,
-  .unparsed-lines-warning,
-  .prompt-editor-toolbar {
+  .unparsed-lines-warning {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .correction-subpage-header > p {
-    max-width: none;
-    text-align: left;
-  }
-
-  .correction-prompt-workspace,
   .correction-variable-entry {
     grid-template-columns: 1fr;
   }
+}
 
-  .correction-subpage-body-prompt {
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
-  .correction-prompt-workspace {
-    grid-template-rows: repeat(2, minmax(360px, 1fr));
-    height: auto;
-  }
-
+@media (max-width: 760px) {
+  .correction-nav-primary .nav-button-label svg { display: none; }
 }
 
 @media (max-width: 700px) {
@@ -204,22 +165,7 @@
   }
 }
 
-@container content (max-width: 840px) {
-  .correction-subpage-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .correction-subpage-header > div:first-child {
-    flex: 0 0 auto;
-  }
-
-  .correction-subpage-header > p {
-    max-width: none;
-    text-align: left;
-  }
-
+@container content (max-width: 680px) {
   .correction-subpage-body-prompt {
     overflow-x: hidden;
     overflow-y: auto;
@@ -230,7 +176,9 @@
     grid-template-rows: repeat(2, minmax(360px, 1fr));
     height: auto;
   }
+}
 
+@container content (max-width: 840px) {
   .correction-variable-entry {
     grid-template-columns: 1fr;
   }

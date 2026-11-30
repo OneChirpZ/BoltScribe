@@ -1,7 +1,9 @@
-import { IconBook, IconPencil, IconReplace, IconSparkles } from "@tabler/icons-react";
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { IconBook, IconEye, IconFileCode, IconPencil, IconReplace, IconSparkles, IconTemplate, IconTerminal2, IconVariable } from "@tabler/icons-react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AppConfig, PromptVariable } from "../types";
 import CorrectionLineEditor from "../components/CorrectionLineEditor";
+import PageTabs from "../components/PageTabs";
+import PanelHeader from "../components/PanelHeader";
 import TokenButton from "../components/TokenButton";
 import type { TextBundle } from "../domain/i18n";
 import type { CorrectionSection } from "../domain/navigation";
@@ -10,10 +12,8 @@ import { enabledDictionaryText, reconcileDisabledDictionaryTerms } from "../doma
 import { learningText } from "../domain/learning";
 import LearningSection from "./LearningSection";
 
-const promptEditors = ["template", "system", "variables"] as const;
-type PromptEditor = (typeof promptEditors)[number];
-const vocabularySources = ["manual", "learned"] as const;
-type VocabularySource = (typeof vocabularySources)[number];
+type PromptEditor = "template" | "system" | "variables";
+type VocabularySource = "manual" | "learned";
 
 export default function CorrectionPage({
   config,
@@ -50,7 +50,7 @@ export default function CorrectionPage({
     [config.correction.user_requirements, promptDictionaryText, correctionRulesText, config.correction.variables, config.correction.prompt_template],
   );
   const templateRef = useRef<HTMLTextAreaElement>(null);
-  const promptTabsId = useId();
+  const templateInputId = useId();
   const [promptEditor, setPromptEditor] = useState<PromptEditor>("template");
 
   const variables = config.correction.variables ?? [];
@@ -59,12 +59,8 @@ export default function CorrectionPage({
     rules: text.correction.rulesNav,
     prompt: text.correction.promptNav,
   }[section];
-  const editorLabels = {
-    template: text.correction.template,
-    system: text.correction.systemPrompt, variables: text.correction.variablesNav,
-  };
   const isDictionary = section === "dictionary";
-  const VocabularyIcon = isDictionary ? IconBook : IconReplace;
+  const icon = isDictionary ? IconBook : section === "rules" ? IconReplace : IconTemplate;
 
   function updateDictionaryLines(value: string) {
     onChange({
@@ -141,34 +137,9 @@ export default function CorrectionPage({
     });
   }
 
-  function handlePromptTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: PromptEditor) {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-      return;
-    }
-    event.preventDefault();
-    const currentIndex = promptEditors.indexOf(current);
-    const nextIndex = event.key === "Home"
-      ? 0
-      : event.key === "End"
-        ? promptEditors.length - 1
-        : event.key === "ArrowRight"
-          ? (currentIndex + 1) % promptEditors.length
-          : (currentIndex - 1 + promptEditors.length) % promptEditors.length;
-    const next = promptEditors[nextIndex];
-    setPromptEditor(next);
-    const tabList = event.currentTarget.parentElement;
-    window.requestAnimationFrame(() => {
-      const tabs = tabList?.querySelectorAll<HTMLButtonElement>("button[role='tab']");
-      tabs?.[nextIndex]?.focus();
-    });
-  }
-
   return (
     <section className={`panel correction-page correction-page-${section}`}>
-      <header className={section === "prompt" ? "correction-subpage-header" : "vocabulary-page-title"}>
-        {section !== "prompt" ? <span className="vocabulary-title-icon"><VocabularyIcon size={22} aria-hidden="true" /></span> : null}
-        <h1>{sectionTitle}</h1>
-      </header>
+      <PanelHeader title={sectionTitle} icon={icon} />
 
       <div className={`correction-subpage-body correction-subpage-body-${section}`}>
         {section !== "prompt" ? (
@@ -191,85 +162,68 @@ export default function CorrectionPage({
         {section === "prompt" ? (
           <div className="correction-prompt-workspace">
             <section className="correction-prompt-editor">
-              <div className="prompt-editor-toolbar">
-                <div className="segmented-control prompt-tabs" role="tablist" aria-label={text.correction.promptEditorLabel}>
-                  {promptEditors.map((tab) => (
-                    <button
-                      key={tab}
-                      className={promptEditor === tab ? "active" : ""}
-                      type="button"
-                      role="tab"
-                      id={`${promptTabsId}-${tab}-tab`}
-                      aria-controls={`${promptTabsId}-${tab}-panel`}
-                      aria-selected={promptEditor === tab}
-                      tabIndex={promptEditor === tab ? 0 : -1}
-                      onClick={() => setPromptEditor(tab)}
-                      onKeyDown={(event) => handlePromptTabKeyDown(event, tab)}
-                    >
-                      {editorLabels[tab]}
-                    </button>
-                  ))}
-                </div>
-                {promptEditor === "template" ? (
-                  <div className="template-tokens">
-                    {["{{user_requirements}}", "{{dictionary}}", "{{correction_rules}}", "{{raw_text}}"].map((token) => (
-                      <TokenButton key={token} token={token} onClick={insertTemplateToken} label={text.correction.insertToken(token)} />
-                    ))}
-                    {variables.filter((variable) => variable.name.trim()).map((variable, index) => {
-                      const token = variableToken(variable.name);
-                      return <TokenButton key={`${variable.name}-${index}`} token={token} onClick={insertTemplateToken} label={text.correction.insertToken(token)} />;
-                    })}
-                  </div>
-                ) : null}
-              </div>
-              <div
-                className="correction-prompt-panel"
-                id={`${promptTabsId}-${promptEditor}-panel`}
-                role="tabpanel"
-                aria-labelledby={`${promptTabsId}-${promptEditor}-tab`}
-              >
-                {promptEditor === "template" ? (
-                  <div className="prompt-template-fields">
-                    <label className="prompt-requirements-field">
-                      <span className="field-label">{text.correction.requirementsNav}</span>
-                      <textarea rows={2}
-                        value={config.correction.user_requirements}
-                        onChange={(event) => onChange({ ...config, correction: { ...config.correction, user_requirements: event.target.value } })} />
-                    </label>
-                    {config.correction.user_requirements && !config.correction.prompt_template.includes("{{user_requirements}}") ? (
-                      <button type="button" className="secondary small" onClick={() => updatePromptTemplate(config.correction.prompt_template + "\n{{user_requirements}}")}>
-                        {config.ui.app_language === "en-US" ? "Include requirements in template" : "将纠错要求加入模板"}
-                      </button>
-                    ) : null}
+              <PageTabs<PromptEditor>
+                value={promptEditor}
+                onChange={setPromptEditor}
+                label={text.correction.promptEditorLabel}
+                paneClassName="correction-prompt-panel"
+                tabs={[
+                  { id: "template", label: text.correction.template, icon: IconFileCode, content: (
+                    <div className="prompt-template-fields">
+                      <label className="prompt-requirements-field">
+                        <span className="field-label">{text.correction.requirementsNav}</span>
+                        <textarea rows={2}
+                          value={config.correction.user_requirements}
+                          onChange={(event) => onChange({ ...config, correction: { ...config.correction, user_requirements: event.target.value } })} />
+                      </label>
+                      {config.correction.user_requirements && !config.correction.prompt_template.includes("{{user_requirements}}") ? (
+                        <button type="button" className="secondary small" onClick={() => updatePromptTemplate(config.correction.prompt_template + "\n{{user_requirements}}")}>
+                          {config.ui.app_language === "en-US" ? "Include requirements in template" : "将纠错要求加入模板"}
+                        </button>
+                      ) : null}
+                      <div className="prompt-template-body">
+                        <label className="field-label" htmlFor={templateInputId}>
+                          {config.ui.app_language === "en-US" ? "Template body" : "模板正文"}
+                        </label>
+                        <div className="template-tokens">
+                          {["{{user_requirements}}", "{{dictionary}}", "{{correction_rules}}", "{{raw_text}}"].map((token) => (
+                            <TokenButton key={token} token={token} onClick={insertTemplateToken} label={text.correction.insertToken(token)} />
+                          ))}
+                          {variables.filter((variable) => variable.name.trim()).map((variable, index) => {
+                            const token = variableToken(variable.name);
+                            return <TokenButton key={`${variable.name}-${index}`} token={token} onClick={insertTemplateToken} label={text.correction.insertToken(token)} />;
+                          })}
+                        </div>
+                        <textarea id={templateInputId} ref={templateRef} className="correction-fill-editor prompt-workspace-textarea"
+                          value={config.correction.prompt_template} spellCheck={false}
+                          onChange={(event) => updatePromptTemplate(event.target.value)} />
+                      </div>
+                    </div>
+                  ) },
+                  { id: "system", label: text.correction.systemPrompt, icon: IconTerminal2, content: (
                     <label className="correction-fill-field">
-                      <span className="field-label">{config.ui.app_language === "en-US" ? "Template body" : "模板正文"}</span>
-                      <textarea ref={templateRef} className="correction-fill-editor prompt-workspace-textarea"
-                        value={config.correction.prompt_template} spellCheck={false}
-                        onChange={(event) => updatePromptTemplate(event.target.value)} />
-                    </label>
-                  </div>
-                ) : promptEditor === "variables" ? (
-                  <PromptVariablesEditor
-                    variables={variables}
-                    onAdd={addVariable}
-                    onUpdate={updateVariable}
-                    onRemove={removeVariable}
-                    text={text}
-                  />
-                ) : (
-                  <label className="correction-fill-field">
-                    <span className="visually-hidden">{text.correction.systemPrompt}</span>
-                    <textarea
-                      className="correction-fill-editor prompt-workspace-textarea"
-                      value={config.llm.system_prompt}
-                      onChange={(event) => onChange({ ...config, llm: { ...config.llm, system_prompt: event.target.value } })}
+                      <span className="visually-hidden">{text.correction.systemPrompt}</span>
+                      <textarea
+                        className="correction-fill-editor prompt-workspace-textarea"
+                        value={config.llm.system_prompt}
+                        onChange={(event) => onChange({ ...config, llm: { ...config.llm, system_prompt: event.target.value } })}
                     />
-                  </label>
-                )}
-              </div>
+                    </label>
+                  ) },
+                  { id: "variables", label: text.correction.variablesNav, icon: IconVariable, content: (
+                    <PromptVariablesEditor
+                      variables={variables}
+                      onAdd={addVariable}
+                      onUpdate={updateVariable}
+                      onRemove={removeVariable}
+                      text={text}
+                    />
+                  ) },
+                ]}
+              />
             </section>
             <section className="correction-message-preview" aria-label={text.correction.preview}>
-              <div className="preview-title">{text.correction.preview}</div>
+              <h2 className="preview-title"><IconEye size={17} aria-hidden="true" />{text.correction.preview}</h2>
               <div className="preview-message preview-system-message">
                 <h2>{text.correction.systemMessage}</h2>
                 <pre>{config.llm.system_prompt}</pre>
@@ -295,46 +249,15 @@ function VocabularyWorkspace({ language, isDictionary, manual, learned }: {
   learned: ReactNode;
 }) {
   const [source, setSource] = useState<VocabularySource>("manual");
-  const id = useId();
   const text = learningText(language);
-  const tabs = useRef<Record<VocabularySource, HTMLButtonElement | null>>({ manual: null, learned: null });
-  const labels = {
-    manual: isDictionary ? text.manualTerms : text.manualRules,
-    learned: isDictionary ? text.terms : text.rules,
-  };
-
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    let next: VocabularySource;
-    if (event.key === "Home") next = "manual";
-    else if (event.key === "End") next = "learned";
-    else if (event.key === "ArrowLeft" || event.key === "ArrowRight") next = source === "manual" ? "learned" : "manual";
-    else return;
-
-    event.preventDefault();
-    setSource(next);
-    tabs.current[next]?.focus();
-  }
 
   return (
     <div className="vocabulary-workspace">
-      <div className="vocabulary-tabs" role="tablist" aria-label={text.sourceTabs}>
-        {vocabularySources.map((item) => {
-          const Icon = item === "manual" ? IconPencil : IconSparkles;
-          return (
-            <button key={item} ref={(element) => { tabs.current[item] = element; }} type="button" role="tab"
-              id={`${id}-${item}-tab`} aria-controls={`${id}-${item}-panel`} aria-selected={source === item}
-              tabIndex={source === item ? 0 : -1} onClick={() => setSource(item)} onKeyDown={handleKeyDown}>
-              <Icon size={16} aria-hidden="true" />{labels[item]}
-            </button>
-          );
-        })}
-      </div>
-      {vocabularySources.map((item) => (
-        <div key={item} className="vocabulary-pane" id={`${id}-${item}-panel`} role="tabpanel"
-          aria-labelledby={`${id}-${item}-tab`} hidden={source !== item}>
-          {item === "manual" ? manual : learned}
-        </div>
-      ))}
+      <PageTabs<VocabularySource> value={source} onChange={setSource} label={text.sourceTabs} paneClassName="vocabulary-pane"
+        tabs={[
+          { id: "manual", label: isDictionary ? text.manualTerms : text.manualRules, icon: IconPencil, content: manual },
+          { id: "learned", label: isDictionary ? text.terms : text.rules, icon: IconSparkles, content: learned },
+        ]} />
     </div>
   );
 }

@@ -31,17 +31,6 @@ function advancedProps(
   return {
     config,
     onChange: vi.fn(),
-    dataDir: {
-      path: "/tmp/BoltScribe",
-      default_path: "/tmp/BoltScribe",
-      is_default: true,
-      cleanup_warning: null,
-    },
-    canSave: true,
-    canChangeDataDir: true,
-    onOpenDataDir: vi.fn(),
-    onChooseDataDir: vi.fn(),
-    onResetDataDir: vi.fn(),
     vadTestStatus: idleVadStatus,
     onStartVadTest: vi.fn(),
     onUpdateVadTestSettings: vi.fn(),
@@ -169,31 +158,24 @@ describe("AdvancedSettingsSection", () => {
     expect(onChange.mock.calls[0][0].asr.connection_retry.max_delay_ms).toBe(8000);
   });
 
-  it("keeps VAD protection and data directory inside the collapsed advanced area", async () => {
+  it("opens the microphone test from the advanced audio settings", async () => {
     const startVadTest = vi.fn();
-    const openDataDir = vi.fn();
     const { container } = render(
       <AdvancedSettingsSection
         {...advancedProps(undefined, {
           onStartVadTest: startVadTest,
-          onOpenDataDir: openDataDir,
         })}
       />,
     );
 
     expect(screen.queryByText("无人声保护")).toBeNull();
-    expect(screen.queryByText("数据目录")).toBeNull();
 
     fireEvent.click(screen.getByText("高级设置"));
     expect(await screen.findByText("无人声保护")).toBeTruthy();
-    expect(screen.getByText("数据目录")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "测试麦克风" }));
-    fireEvent.click(screen.getByRole("button", { name: "打开数据目录" }));
     expect(startVadTest).toHaveBeenCalledOnce();
-    expect(openDataDir).toHaveBeenCalledOnce();
     expect(container.querySelector(".advanced-settings-content .vad-protection-card")).toBeTruthy();
-    expect(container.querySelector(".advanced-settings-content .data-dir-panel")).toBeTruthy();
   });
 
   it("stops an active VAD test exactly once when advanced settings collapse", async () => {

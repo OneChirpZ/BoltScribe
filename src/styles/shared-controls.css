@@ -264,26 +264,6 @@ input[type="checkbox"] {
   padding: 0;
 }
 
-.secret-eye {
-  display: block;
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
-.secret-eye-slash {
-  stroke-width: 2.2;
-}
-
-.secret-eye-pupil {
-  fill: currentColor;
-  stroke: none;
-}
-
 select {
   min-height: 44px;
   appearance: none;

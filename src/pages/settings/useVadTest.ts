@@ -3,15 +3,16 @@ import { appendAudioLevelSample, createAudioLevelHistory, dbfsToDisplayLevel } f
 import type { TextBundle } from "../../domain/i18n";
 import type { VadTestStatus } from "../../types";
 
-export function useVadTest(status: VadTestStatus, onStop: () => void, text: TextBundle) {
+export function useVadTest(status: VadTestStatus, onStart: () => void, onStop: () => void, text: TextBundle) {
   const [levelHistory, setLevelHistory] = useState(createAudioLevelHistory);
+  const startRequested = useRef(false);
   const stopRef = useRef(onStop);
   const statusRef = useRef(status);
   stopRef.current = onStop;
   statusRef.current = status;
 
   useEffect(() => () => {
-    if (statusRef.current.mode !== "idle") {
+    if (startRequested.current || statusRef.current.mode !== "idle") {
       stopRef.current();
     }
   }, []);
@@ -59,5 +60,13 @@ export function useVadTest(status: VadTestStatus, onStop: () => void, text: Text
     label,
     levelHistory,
     visualState,
+    start() {
+      startRequested.current = true;
+      onStart();
+    },
+    stop() {
+      startRequested.current = false;
+      onStop();
+    },
   };
 }

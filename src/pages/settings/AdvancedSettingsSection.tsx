@@ -1,3 +1,4 @@
+import { IconAdjustments, IconChevronDown } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState } from "react";
 import HelpTip from "../../components/HelpTip";
 import {
@@ -6,7 +7,6 @@ import {
   updateAsrConnectionRetry,
   type AsrConnectionRetryKey,
 } from "../../domain/asrConnectionRetry";
-import DataDirectorySection from "./DataDirectorySection";
 import type { SettingsPageProps } from "./types";
 import VadProtectionSection from "./VadProtectionSection";
 
@@ -14,12 +14,6 @@ type AdvancedSettingsSectionProps = Pick<
   SettingsPageProps,
   | "config"
   | "onChange"
-  | "dataDir"
-  | "canSave"
-  | "canChangeDataDir"
-  | "onOpenDataDir"
-  | "onChooseDataDir"
-  | "onResetDataDir"
   | "vadTestStatus"
   | "onStartVadTest"
   | "onUpdateVadTestSettings"
@@ -30,12 +24,6 @@ type AdvancedSettingsSectionProps = Pick<
 export default function AdvancedSettingsSection({
   config,
   onChange,
-  dataDir,
-  canSave,
-  canChangeDataDir,
-  onOpenDataDir,
-  onChooseDataDir,
-  onResetDataDir,
   vadTestStatus,
   onStartVadTest,
   onUpdateVadTestSettings,
@@ -66,16 +54,16 @@ export default function AdvancedSettingsSection({
       }}
     >
       <summary className="advanced-settings-summary">
-        <span>{text.settings.advancedSettings}</span>
-        <span className="advanced-settings-chevron" aria-hidden="true" />
+        <span><IconAdjustments size={17} aria-hidden="true" />{text.settings.advancedSettings}</span>
+        <IconChevronDown className="advanced-settings-chevron" size={17} aria-hidden="true" />
       </summary>
 
       {open ? (
         <div className="advanced-settings-content">
-          <div className="settings-subsection-heading">
+          <div className="settings-subsection-heading settings-heading-with-help">
             <h3>{text.settings.asrConnectionRetry}</h3>
+            <HelpTip content={text.settings.asrConnectionRetryHelp} />
           </div>
-          <p className="settings-help-text">{text.settings.asrConnectionRetryHelp}</p>
           <div className="advanced-settings-grid">
             <RetryNumberField
               configKey="live_post_stop_max_attempts"
@@ -137,15 +125,6 @@ export default function AdvancedSettingsSection({
                 onStopVadTest();
               }
             }}
-            text={text}
-          />
-          <DataDirectorySection
-            dataDir={dataDir}
-            canSave={canSave}
-            canChangeDataDir={canChangeDataDir}
-            onOpenDataDir={onOpenDataDir}
-            onChooseDataDir={onChooseDataDir}
-            onResetDataDir={onResetDataDir}
             text={text}
           />
         </div>

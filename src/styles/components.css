@@ -1,10 +1,3 @@
-.action-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .primary,
 .secondary,
 .icon-button {
@@ -74,15 +67,17 @@
 .hotkey-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 5px;
 }
 
 .hotkey-pill {
-  border: 1px solid rgba(var(--blue-rgb), 0.34);
-  border-radius: var(--radius);
-  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 7px;
   color: var(--text-soft);
-  background: var(--blue-soft);
+  background: var(--surface-input);
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .hotkey-pill.muted {
@@ -94,17 +89,18 @@
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .summary-item {
-  position: relative;
   display: grid;
-  gap: 8px;
+  align-content: start;
+  gap: 4px;
   width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 10px 11px;
   color: inherit;
   background: var(--fill-subtle);
   font: inherit;
@@ -119,22 +115,132 @@
   transform: translateY(-1px);
 }
 
-.summary-item span {
+.summary-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
+
+.summary-label svg { flex: none; }
+.summary-link { margin-inline-start: auto; }
 
 .summary-item strong {
   overflow-wrap: anywhere;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .summary-item small {
-  color: var(--muted-2);
+  color: var(--muted);
   font-size: 11px;
 }
 
 .summary-item:focus-visible {
   outline: 3px solid rgba(var(--blue-rgb), 0.24);
   outline-offset: 2px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.page-heading h1 { margin: 0; font-size: 24px; }
+.page-heading:has(h2) .page-heading-icon { width: 32px; height: 32px; }
+.page-heading:has(h2) .page-heading-icon svg { width: 18px; height: 18px; }
+
+.page-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid rgba(var(--amber-rgb), 0.22);
+  border-radius: 10px;
+  color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  border-bottom: 1px solid var(--line);
+  padding-inline: 14px;
+}
+
+.page-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 12px 6px 10px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-tabs button:hover { color: var(--text); }
+.page-tabs button[aria-selected="true"] { border-color: var(--amber); color: var(--text); }
+.page-tabs button[aria-selected="true"] svg { color: var(--amber); }
+.compact-button,
+.compact-quiet-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.quiet-icon-button,
+.compact-quiet-button {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.quiet-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+}
+
+.quiet-icon-button:hover:not(:disabled),
+.compact-quiet-button:hover:not(:disabled) { color: var(--text); background: var(--fill-hover); }
+.quiet-icon-button:disabled,
+.compact-quiet-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.page-tabs button:focus-visible,
+.quiet-icon-button:focus-visible,
+.compact-quiet-button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -1px;
+}
+
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--muted); }
+
+pre {
+  overflow: auto;
+  margin: 10px 0 0;
+  border-radius: var(--radius);
+  padding: 12px;
+  color: var(--text-soft);
+  background: var(--surface-input);
+  white-space: pre-wrap;
 }

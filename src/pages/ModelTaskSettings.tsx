@@ -1,3 +1,4 @@
+import { IconBolt, IconChevronDown, IconSparkles } from "@tabler/icons-react";
 import { useState } from "react";
 import Field from "../components/Field";
 import HelpTip from "../components/HelpTip";
@@ -17,6 +18,7 @@ export default function ModelTaskSettings({ config, onChange, purpose, text, cho
   const profile = learning ? config.learning.llm : config.llm;
   const service = modelService(config, profile.service_id);
   const title = learning ? copy.learning : copy.realtime;
+  const Icon = learning ? IconSparkles : IconBolt;
   const [customFor, setCustomFor] = useState<string | null>(null);
   const manual = customFor === profile.service_id;
 
@@ -27,7 +29,7 @@ export default function ModelTaskSettings({ config, onChange, purpose, text, cho
 
   return (
     <section className="settings-section model-task-card" aria-label={title}>
-      <div className="section-title"><h2>{title}</h2></div>
+      <div className="section-title"><h2><Icon size={17} aria-hidden="true" />{title}</h2></div>
       <div className="form-grid model-primary-grid">
         <Field label={copy.service}>
           <select aria-label={`${title} · ${copy.service}`} value={service?.id ?? ""} onChange={(event) => {
@@ -55,7 +57,7 @@ export default function ModelTaskSettings({ config, onChange, purpose, text, cho
         </Field>
       </div>
       <details className="model-task-parameters">
-        <summary>{copy.advanced}</summary>
+        <summary><IconChevronDown size={15} aria-hidden="true" />{copy.advanced}</summary>
         <div className="form-grid">
           <div className="field-wide compact-number-grid">
             <Field label="Temperature"><input aria-label={`${title} · Temperature`} type="number" min="0" max="2" step="0.1" value={profile.temperature} onChange={(event) => update({ temperature: Number(event.target.value) })} /></Field>

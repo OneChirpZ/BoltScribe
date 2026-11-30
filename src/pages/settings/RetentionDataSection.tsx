@@ -1,4 +1,6 @@
+import { IconArchive, IconTrash } from "@tabler/icons-react";
 import Field from "../../components/Field";
+import HelpTip from "../../components/HelpTip";
 import { formatByteCount } from "../../domain/historyMaintenance";
 import type { SettingsPageProps } from "./types";
 import { useRecordingCleanup } from "./useRecordingCleanup";
@@ -60,9 +62,9 @@ export default function RetentionDataSection(props: RetentionDataSectionProps) {
   return (
     <div className="settings-section">
       <div className="section-title">
-        <h2>{text.settings.retention}</h2>
+        <h2><IconArchive size={18} aria-hidden="true" />{text.settings.retention}</h2>
       </div>
-      <div className="form-grid retention-settings-grid">
+      <div className="retention-settings-grid">
         <Field label={text.settings.maxRecords} className="field-compact">
           <input
             type="number"
@@ -82,11 +84,13 @@ export default function RetentionDataSection(props: RetentionDataSectionProps) {
             onChange={(event) => updateMaxStorageGb(event.target.value)}
           />
         </Field>
-        <div className="field-wide recording-cleanup-panel">
-          <div className="recording-cleanup-heading">
-            <strong>{text.settings.cleanupRecordings}</strong>
-            <span>{text.settings.cleanupRecordingsHelp}</span>
-          </div>
+      </div>
+      <section className="recording-cleanup-panel">
+        <div className="settings-heading-with-help settings-subsection-heading">
+          <h3>{text.settings.cleanupRecordings}</h3>
+          <HelpTip content={text.settings.cleanupRecordingsHelp} />
+        </div>
+        <div className="recording-cleanup-body">
           <div className="recording-cleanup-storage" role="status" aria-live="polite" aria-atomic="true">
             <div className="recording-cleanup-storage-item">
               <span>{text.settings.cleanupStorageCurrent}</span>
@@ -138,22 +142,18 @@ export default function RetentionDataSection(props: RetentionDataSectionProps) {
               </select>
             </label>
             <button
-              className="secondary small recording-cleanup-button"
+              className="secondary small compact-button recording-cleanup-button"
               type="button"
               disabled={!props.canCleanupRecordings || !cleanup.amountValid || cleanup.cleaning}
               onClick={() => { void cleanupOldRecordingFiles(); }}
             >
-              {cleanup.cleaning ? text.settings.cleaningRecordings : text.settings.cleanupRecordingsAction}
+              <IconTrash size={15} aria-hidden="true" />{cleanup.cleaning ? text.settings.cleaningRecordings : text.settings.cleanupRecordingsAction}
             </button>
           </div>
-          {cleanup.previewLoading && cleanup.preview
-            ? <p className="settings-help-text">{text.settings.cleanupStorageRefreshing}</p>
-            : null}
-          {!props.canCleanupRecordings
-            ? <p className="settings-help-text warning">{text.settings.cleanupRecordingsBusy}</p>
-            : null}
         </div>
-      </div>
+        {cleanup.previewLoading && cleanup.preview ? <p className="settings-help-text">{text.settings.cleanupStorageRefreshing}</p> : null}
+        {!props.canCleanupRecordings ? <p className="settings-help-text warning">{text.settings.cleanupRecordingsBusy}</p> : null}
+      </section>
     </div>
   );
 }

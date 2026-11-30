@@ -7,30 +7,6 @@
   overflow: hidden;
   padding: 22px 24px 24px;
 }
-.correction-subpage-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 28px;
-  min-width: 0;
-}
-
-.correction-subpage-header .eyebrow {
-  margin-bottom: 5px;
-}
-
-.correction-subpage-header h1 {
-  font-size: 23px;
-}
-
-.correction-subpage-header > p {
-  max-width: 620px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
-  text-align: right;
-}
-
 .correction-subpage-body {
   min-width: 0;
   min-height: 0;
@@ -345,7 +321,7 @@ textarea.correction-bulk-editor {
 
 .correction-prompt-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 14px;
   height: 100%;
   min-height: 0;
@@ -358,73 +334,34 @@ textarea.correction-bulk-editor {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.018);
+  background: var(--fill-faint);
 }
 
 .correction-prompt-editor {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
-  padding: 12px;
 }
 
-.prompt-editor-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 12px;
-  min-width: 0;
-}
+.correction-prompt-editor .page-tabs { gap: 0 8px; padding-inline: 12px; }
+.correction-prompt-editor .page-tabs button { padding: 10px 5px 8px; }
 
-.prompt-tabs {
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  padding: 2px;
-}
-
-.prompt-tabs button {
-  min-height: 30px;
-  padding: 5px 9px;
-  font-size: 12px;
-}
-
-.prompt-tabs button.active {
-  box-shadow: none;
-}
-
-.prompt-editor-toolbar .template-tokens {
-  min-width: 0;
+.prompt-template-fields .template-tokens {
+  flex: none;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 6px;
-  overflow: visible;
-  padding-bottom: 0;
-}
-
-.prompt-editor-toolbar .template-tokens::-webkit-scrollbar {
-  height: 4px;
-}
-
-.prompt-editor-toolbar .template-tokens::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.prompt-editor-toolbar .template-tokens::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.prompt-editor-toolbar .token-button {
-  flex: 0 0 auto;
+  gap: 5px;
+  min-width: 0;
 }
 
 .correction-prompt-editor .token-button {
   padding: 3px 7px;
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .correction-prompt-panel {
   min-height: 0;
+  padding: 12px;
   overflow: hidden;
 }
 
@@ -436,15 +373,23 @@ textarea.correction-bulk-editor {
 
 textarea.prompt-workspace-textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .correction-message-preview {
   display: grid;
-  grid-template-rows: auto minmax(100px, 0.34fr) minmax(160px, 0.66fr) auto;
+  grid-template-rows: auto minmax(76px, 0.25fr) minmax(160px, 0.75fr) auto;
 }
 
 .correction-message-preview > .preview-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  background: var(--fill-subtle);
   border-bottom: 1px solid var(--line);
   padding: 10px 12px;
 }
@@ -473,10 +418,12 @@ textarea.prompt-workspace-textarea {
   padding: 10px;
   font-size: 12px;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .preview-sample-note {
   padding: 8px 12px;
+  color: var(--muted);
 }
 
 .correction-variables-workspace {
@@ -523,27 +470,6 @@ textarea.prompt-workspace-textarea {
   overflow: visible;
 }
 
-.vocabulary-page-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.vocabulary-page-title h1 { margin: 0; font-size: 24px; }
-
-.vocabulary-title-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border: 1px solid rgba(var(--amber-rgb), 0.22);
-  border-radius: 10px;
-  color: var(--amber);
-  background: var(--amber-soft);
-}
-
 .vocabulary-workspace {
   min-width: 0;
   border: 1px solid var(--line);
@@ -551,73 +477,10 @@ textarea.prompt-workspace-textarea {
   background: var(--fill-faint);
 }
 
-.vocabulary-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  border-bottom: 1px solid var(--line);
-  padding-inline: 14px;
-}
-
-.vocabulary-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: -1px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 12px 6px 10px;
-  color: var(--muted);
-  background: transparent;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.vocabulary-tabs button:hover { color: var(--text); }
-.vocabulary-tabs button[aria-selected="true"] { border-color: var(--amber); color: var(--text); }
-.vocabulary-tabs button[aria-selected="true"] svg { color: var(--amber); }
 .vocabulary-pane { padding: 14px; }
 
-.vocabulary-button,
-.vocabulary-quiet-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 30px;
-  padding: 5px 9px;
-  font-size: 12px;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-.vocabulary-icon-button,
-.vocabulary-quiet-button {
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--muted);
-  background: transparent;
-  cursor: pointer;
-}
-
-.vocabulary-icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  padding: 0;
-}
-
-.vocabulary-icon-button:hover:not(:disabled),
-.vocabulary-quiet-button:hover:not(:disabled) { color: var(--text); background: var(--fill-hover); }
-.vocabulary-icon-button:disabled { opacity: 0.55; cursor: not-allowed; }
 .vocabulary-delete:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
 .dictionary-chip.disabled .dictionary-term-toggle { color: var(--green); }
-.vocabulary-tabs button:focus-visible,
-.vocabulary-icon-button:focus-visible,
-.vocabulary-quiet-button:focus-visible { outline: 2px solid var(--amber); outline-offset: -1px; }
 
 .vocabulary-pane .correction-line-editor { height: auto; grid-template: auto auto / minmax(0, 1fr); }
 .vocabulary-pane .correction-editor-toolbar { flex-wrap: wrap; gap: 8px; }
@@ -674,9 +537,8 @@ textarea.prompt-workspace-textarea {
   border: 1px solid transparent;
 }
 [data-dictionary-text] > textarea.correction-bulk-editor { height: auto; overflow: hidden; }
-.prompt-tabs { flex-wrap: wrap; }
-.prompt-template-fields { display: flex; flex-direction: column; height: 100%; gap: 12px; overflow: auto; }
-.prompt-template-fields > .correction-fill-field { flex: 1; min-height: 8rem; }
+.prompt-template-fields { display: flex; flex-direction: column; height: 100%; gap: 9px; overflow: auto; }
+.prompt-template-body { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 6px; flex: 1; min-height: 10rem; }
 .prompt-requirements-field { display: grid; gap: 6px; }
-.prompt-requirements-field textarea { min-height: 3.5rem; resize: vertical; }
+.prompt-requirements-field textarea { min-height: 3.25rem; padding: 7px 10px; resize: vertical; font-size: 13px; }
 .prompt-template-fields > button { align-self: start; }

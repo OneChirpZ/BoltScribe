@@ -59,18 +59,19 @@ export default function ShortcutPicker({
   }
 
   return (
-    <div className={enabled ? "shortcut-picker" : "shortcut-picker disabled"}>
-      <div className={showEnabledToggle ? "shortcut-picker-header" : "shortcut-picker-header no-enable"}>
+    <div className="shortcut-picker" role="group" aria-label={label}>
+      <div className="shortcut-picker-header">
         <span className="shortcut-picker-title">{label}</span>
+        {enabled ? <code>{displayShortcutParts(activeModifiers, parts.key, platform) || text.common.unset}</code>
+          : <span className="shortcut-picker-off">{text.common.disabled}</span>}
         {showEnabledToggle ? (
-          <label className="shortcut-enable">
-            <input type="checkbox" checked={enabled} onChange={(event) => onEnabledChange?.(event.target.checked)} />
-            {text.common.enabled}
+          <label className="toggle-row settings-compact-toggle">
+            <input type="checkbox" aria-label={`${label} · ${text.common.enabled}`} checked={enabled}
+              onChange={(event) => onEnabledChange?.(event.target.checked)} />
           </label>
         ) : null}
-        <code>{enabled ? displayShortcutParts(activeModifiers, parts.key, platform) || text.common.unset : text.common.disabled}</code>
       </div>
-      <div className="shortcut-controls">
+      {enabled ? <div className="shortcut-controls">
         <div className="shortcut-modifiers">
           {modifierOptions.map((modifier) => (
             <button
@@ -78,20 +79,19 @@ export default function ShortcutPicker({
               type="button"
               className={activeModifiers.includes(modifier.value) ? "modifier-button active" : "modifier-button"}
               aria-pressed={activeModifiers.includes(modifier.value)}
-              disabled={!enabled}
               onClick={() => toggleModifier(modifier.value)}
             >
               {modifier.label}
             </button>
           ))}
         </div>
-        <select className="shortcut-key-select" value={parts.key} disabled={!enabled} onChange={(event) => setKey(event.target.value)}>
+        <select className="shortcut-key-select" aria-label={`${label} · ${text.settings.shortcutKey}`} value={parts.key} onChange={(event) => setKey(event.target.value)}>
           <option value="">{text.common.unset}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
         </select>
-      </div>
+      </div> : null}
     </div>
   );
 }

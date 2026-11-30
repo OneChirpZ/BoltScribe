@@ -1,3 +1,4 @@
+import { IconDownload, IconFileSettings, IconUpload } from "@tabler/icons-react";
 import { useRef, type ChangeEvent } from "react";
 import type { TextBundle } from "../../domain/i18n";
 import type { ConfigImportReport } from "../../types";
@@ -29,16 +30,16 @@ export default function ConfigPortabilitySection({
     <div className="settings-section settings-portability-section">
       <div className="settings-portability-copy">
         <div className="section-title">
-          <h2>{text.settings.configPortability}</h2>
+          <h2><IconFileSettings size={18} aria-hidden="true" />{text.settings.configPortability}</h2>
         </div>
         <p className="settings-help-text">{text.settings.configPortabilityHelp}</p>
       </div>
       <div className="section-actions settings-card-actions">
-        <button className="secondary small" type="button" disabled={!canSave} onClick={onExportConfig}>
-          {text.settings.exportConfig}
+        <button className="secondary small compact-button" type="button" disabled={!canSave} onClick={onExportConfig}>
+          <IconDownload size={15} aria-hidden="true" />{text.settings.exportConfig}
         </button>
-        <button className="secondary small" type="button" disabled={!canSave} onClick={() => inputRef.current?.click()}>
-          {text.settings.importConfig}
+        <button className="secondary small compact-button" type="button" disabled={!canSave} onClick={() => inputRef.current?.click()}>
+          <IconUpload size={15} aria-hidden="true" />{text.settings.importConfig}
         </button>
         <input
           ref={inputRef}

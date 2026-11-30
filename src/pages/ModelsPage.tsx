@@ -1,3 +1,4 @@
+import { IconCpu, IconEye, IconEyeOff, IconGauge, IconWaveSine } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import type { AppConfig, ModelService, RaceModelTarget } from "../types";
 import Field from "../components/Field";
@@ -43,33 +44,43 @@ export default function ModelsPage({ config, onChange, text, savedServices = emp
   }
   return (
     <section className="panel page-stack config-page models-page">
-      <PanelHeader title={text.models.title} />
-      <ModelServicesSection config={config} onChange={onChange} catalogs={catalogs} />
+      <PanelHeader title={text.models.title} icon={IconCpu} />
       <div className="model-task-grid">
         <ModelTaskSettings choices={choices} config={config} onChange={onChange} purpose="realtime" text={text} />
         <ModelTaskSettings choices={choices} config={config} onChange={onChange} purpose="learning" text={text} />
       </div>
-      <section className="settings-section">
-        <div className="section-title"><h2>{text.models.raceMode}<HelpTip content={text.models.raceHelp} /></h2></div>
-        <div className="race-settings-stack">
+      <section className="settings-section model-race-section">
+        <div className="section-title">
+          <h2><IconGauge size={17} aria-hidden="true" />{text.models.raceMode}<HelpTip content={text.models.raceHelp} /></h2>
           <label className="toggle-row inline-toggle"><input type="checkbox" checked={config.llm.race_enabled} onChange={(event) => {
             const race_targets = event.target.checked && !config.llm.race_targets.length && config.llm.service_id && config.llm.model.trim()
               ? [{ service_id: config.llm.service_id, model: config.llm.model }] : config.llm.race_targets;
             onChange({ ...config, llm: { ...config.llm, race_enabled: event.target.checked, race_targets, race_models: [] } });
           }} /><span>{text.models.enableRace}</span></label>
-          {config.llm.race_enabled ? <Field label={text.models.raceModels} group><div className="race-model-list">
-            {config.model_services.flatMap((service) => choices(service.id).map((model) => {
-              const target = { service_id: service.id, model };
-              return <label key={`${service.id}:${model}`} className="race-model-option"><input type="checkbox" checked={config.llm.race_targets.some((item) => item.service_id === service.id && item.model === model)} onChange={(event) => toggleRaceTarget(target, event.target.checked)} /><span>{service.name} / {model}</span></label>;
-            }))}
-          </div></Field> : <p className="settings-help-text">{text.models.raceHelp}</p>}
         </div>
+        {config.llm.race_enabled ? (
+          <Field label={text.models.raceModels} group>
+            <div className="race-model-list">
+              {config.model_services.flatMap((service) => choices(service.id).map((model) => {
+                const target = { service_id: service.id, model };
+                const checked = config.llm.race_targets.some((item) => item.service_id === service.id && item.model === model);
+                return (
+                  <label key={`${service.id}:${model}`} className="race-model-option">
+                    <input type="checkbox" checked={checked} onChange={(event) => toggleRaceTarget(target, event.target.checked)} />
+                    <span>{service.name} / {model}</span>
+                  </label>
+                );
+              }))}
+            </div>
+          </Field>
+        ) : null}
       </section>
-      <div className="settings-section">
+      <ModelServicesSection config={config} onChange={onChange} catalogs={catalogs} />
+      <section className="settings-section model-asr-section">
         <div className="section-title">
-          <h2>{text.models.asr}</h2>
+          <h2><IconWaveSine size={17} aria-hidden="true" />{text.models.asr}</h2>
         </div>
-        <div className="form-grid">
+        <div className="form-grid model-asr-fields">
           <SegmentedField
             label={text.models.asrAuthMode}
             value={asrAuthMode}
@@ -101,7 +112,7 @@ export default function ModelsPage({ config, onChange, text, savedServices = emp
                 onClick={() => setShowAsrAccessKey((visible) => !visible)}
                 aria-label={showAsrAccessKey ? text.models.hideAccessKey(asrAccessKeyLabel) : text.models.showAccessKey(asrAccessKeyLabel)}
               >
-                <SecretEyeIcon visible={showAsrAccessKey} />
+                {showAsrAccessKey ? <IconEyeOff size={19} aria-hidden="true" /> : <IconEye size={19} aria-hidden="true" />}
               </button>
             </div>
           </Field>
@@ -112,8 +123,7 @@ export default function ModelsPage({ config, onChange, text, savedServices = emp
             <input value={config.asr.stream_url} onChange={(event) => onChange({ ...config, asr: { ...config.asr, stream_url: event.target.value } })} />
           </Field>
         </div>
-      </div>
-
+      </section>
     </section>
   );
 }
@@ -130,7 +140,7 @@ function SegmentedField({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="field">
+    <div className="field field-wide model-asr-auth">
       <span className="field-label">{label}</span>
       <div className="segmented-control" role="group" aria-label={label}>
         {options.map((option) => (
@@ -150,15 +160,5 @@ function SegmentedField({
         ))}
       </div>
     </div>
-  );
-}
-
-function SecretEyeIcon({ visible }: { visible: boolean }) {
-  return (
-    <svg className="secret-eye" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
-      <circle className="secret-eye-pupil" cx="12" cy="12" r="3.1" />
-      {!visible ? <path className="secret-eye-slash" d="M4.5 19.5 19.5 4.5" /> : null}
-    </svg>
   );
 }
