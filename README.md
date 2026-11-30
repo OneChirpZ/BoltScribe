@@ -55,8 +55,8 @@ It stays quietly in the menu bar or system tray, provides clear recording feedba
 
 Available downloads:
 
-- macOS Apple Silicon: [BoltScribe v1.8.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.8.0/BoltScribe_1.8.0_aarch64.dmg)
-- Windows x64: [BoltScribe v1.8.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.8.0/BoltScribe_1.8.0_x64-setup.exe)
+- macOS Apple Silicon: [BoltScribe v1.9.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.9.0/BoltScribe_1.9.0_aarch64.dmg)
+- Windows x64: [BoltScribe v1.9.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.9.0/BoltScribe_1.9.0_x64-setup.exe)
 
 The macOS package is ad-hoc signed and not notarized by Apple. The Windows installer is unsigned. Your operating system may display a security warning on first launch.
 

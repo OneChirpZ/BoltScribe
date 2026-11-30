@@ -55,8 +55,8 @@ BoltScribe 可以在桌面任意位置把语音变成可直接使用的文本。
 
 当前可下载版本：
 
-- macOS Apple Silicon：[BoltScribe v1.8.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.8.0/BoltScribe_1.8.0_aarch64.dmg)
-- Windows x64：[BoltScribe v1.8.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.8.0/BoltScribe_1.8.0_x64-setup.exe)
+- macOS Apple Silicon：[BoltScribe v1.9.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.9.0/BoltScribe_1.9.0_aarch64.dmg)
+- Windows x64：[BoltScribe v1.9.0](https://github.com/OneChirpZ/BoltScribe/releases/download/v1.9.0/BoltScribe_1.9.0_x64-setup.exe)
 
 macOS 安装包使用 ad-hoc 签名且未经 Apple 公证；Windows 安装包未进行代码签名。首次打开时，系统可能显示安全提示。
 
